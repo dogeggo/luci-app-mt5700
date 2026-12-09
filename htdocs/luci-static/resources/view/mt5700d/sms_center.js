@@ -11,13 +11,10 @@
 /**
  * 短信中心页面。
  *
- * 本次改造两块内容：
- *
- * 一、界面重构为 IM 会话形态（视觉参照 sms_im_demo，沿用其蓝紫色系）
- *     左会话列表（头像 + 号码 + 预览 + 时间），右聊天气泡；
- *     收发双方**默认展示头像**：对方用粉色系、本机用薰衣草系。
- *     窄屏（<=820px）收成单栏，列表与会话二选一 —— 演示稿在窄屏直接隐藏
- *     侧栏，手机上进了会话就切不回去，这里补了返回按钮做切换。
+ * 一、IM 会话形态（现代网络控制台风格）
+ *     左会话列表（图标徽章 + 号码 + 预览 + 时间），右聊天气泡；
+ *     收发双方使用内置线性 SVG 图标徽章区分，零外部图片依赖。
+ *     窄屏（<=820px）收成单栏，列表与会话二选一，支持返回按钮切换。
  *
  * 二、发送/接收记录写入路由器本地存储
  *     落盘由后端 `sms_store` 负责（加密存放在 /etc/mt5700d/SMS）。
@@ -54,26 +51,24 @@ var SMS_SESSION_HEARTBEAT_MS = 10000;
  */
 var SMS_DELETE_CHUNK = 8;
 
-/*
- * 会话头像：收发双方各一张（与演示稿一致）。
- * 存在资源目录下随包安装，架构无关。
- */
-var SMS_AVATAR_RECV = '/luci-static/resources/mt5700d/avatar-recv.png';
-var SMS_AVATAR_SENT = '/luci-static/resources/mt5700d/avatar-sent.png';
-
 /* ================= DOM 小工具（模块级，供 render 内使用） ================= */
 
 function smsEl(tag, attrs, children) {
 	return E(tag, attrs || {}, children);
 }
 
-/* 头像：收到（对方）用粉色系，发出（本机）用薰衣草系 */
+/* 会话图标徽章：内置线性 SVG，对方用联系人图标、本机用发送设备图标 */
+var SMS_ICON_RECV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+var SMS_ICON_SENT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>';
+var SMS_ICON_MARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+
 function smsAvatar(isSent, sizeCls) {
-	return smsEl('img', {
-		'class': 'mt5700-sms-avatar ' + (sizeCls || 'mt5700-sms-avatar-sm'),
-		'src': isSent ? SMS_AVATAR_SENT : SMS_AVATAR_RECV,
-		'alt': ''
+	var el = smsEl('span', {
+		'class': 'mt5700-sms-avatar ' + (isSent ? 'is-sent ' : 'is-recv ') + (sizeCls || 'mt5700-sms-avatar-sm'),
+		'aria-hidden': 'true'
 	});
+	el.innerHTML = isSent ? SMS_ICON_SENT : SMS_ICON_RECV;
+	return el;
 }
 
 /* 字节数人话化统一走 Mt5700d.formatFlow（rpc.js 单一来源），本页不再自留一份 */
@@ -88,7 +83,9 @@ return L.view.extend({
 		 * 聊天页最缺的是竖向空间：桌面上那块大标题占掉近三分之一屏，
 		 * 结果输入框被顶到折叠线以下，看起来像「发不出去」。
 		 */
-		page._heroArgs.extraClass = 'mt5700-sms-hero-compact';
+		if (page._heroArgs) {
+			page._heroArgs.extraClass = 'mt5700-sms-hero-compact';
+		}
 		if (page._hero) {
 			page._hero.classList.add('mt5700-sms-hero-compact');
 		}
@@ -133,8 +130,10 @@ return L.view.extend({
 		layout.appendChild(side);
 
 		var storageEl = smsEl('span', { 'class': 'mt5700-sms-storage' }, '存储：—');
+		var markEl = smsEl('div', { 'class': 'mt5700-sms-mark', 'aria-hidden': 'true' });
+		markEl.innerHTML = SMS_ICON_MARK;
 		side.appendChild(smsEl('div', { 'class': 'mt5700-sms-side-head' }, [
-			smsEl('div', { 'class': 'mt5700-sms-mark' }, '✦'),
+			markEl,
 			smsEl('span', {}, '短信'),
 			storageEl
 		]));

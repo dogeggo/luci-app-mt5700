@@ -3,8 +3,7 @@
 
 /*
  * network_status.js - MT5700 实时网络状态与硬件遥测
- * 柔和二次元风 · LuCI 插件界面重构
- * OpenWrt x LuCI x Soft Anime | 软萌配色 · 玻璃拟物 · 精致动态 SVG
+ * 现代 OpenWrt 网络控制台视图：射频信号、载波聚合、速率趋势与硬件诊断
  */
 'use strict';
 'require mt5700d/rpc';
@@ -12,7 +11,6 @@
 'require mt5700d/ui';
 'require mt5700d/mt5700';
 'require mt5700d/icons';
-'require mt5700d/uimode';
 /* global L, Mt5700d, Parse, Mt5700 */
 
 	/*
@@ -110,8 +108,8 @@ return L.view.extend({
 		// 图表可见序列开关（点选图例切换）与显示范围（点数）
 		var chartSeries = { rsrp: true, sinr: true, rsrq: true };
 		var chartRange = MAX_SIG_POINTS;
-		// 三条曲线的配色（Soft-Anime 调色）
-		var CHART_COLORS = { rsrp: '#38bdf8', sinr: '#10b981', rsrq: '#c084fc' };
+		// 三条曲线的配色（技术蓝 / 翠绿 / 琥珀）
+		var CHART_COLORS = { rsrp: '#0284c7', sinr: '#10b981', rsrq: '#f59e0b' };
 
 		// 当前选中的趋势点（按时间戳记录，重绘后据此恢复常显的悬浮卡）
 		var trendHoverTime = null;
@@ -137,7 +135,7 @@ return L.view.extend({
 		var sparkSource = null;
 
 		// DOM 根容器
-		var layout = E('div', { 'class': 'mt-anime-container' });
+		var layout = E('div', { 'class': 'mt-status-container' });
 		body.appendChild(layout);
 
 		/* ==========================================================================
@@ -576,14 +574,6 @@ return L.view.extend({
 		function createCellularTowerSvg(size) {
 			var px = size || 72;
 			var wrap = E('div', { 'class': 'mt-tower-svg-box' });
-			/* 极简模式：不再注入 1024×1024 的广播塔复杂路径（数十个 path + 装饰
-			 * 填充），改用重绘的 MD3 小区图标。DOM 节点与渲染开销真正下降。 */
-			if (window.AtUimode && typeof window.AtUimode.current === 'function'
-				&& window.AtUimode.current() === 'minimal'
-				&& window.AtIcons && typeof window.AtIcons.build === 'function') {
-				var icon = window.AtIcons.build('op-cell', { w: px, h: px });
-				if (icon) { wrap.appendChild(icon); return wrap; }
-			}
 			var svg = '<svg viewBox="0 0 1024 1024" width="' + px + '" height="' + px + '" fill="currentColor" aria-hidden="true">';
 			for (var i = 0; i < BROADCAST_TOWER_PATHS.length; i++) {
 				svg += '<path d="' + BROADCAST_TOWER_PATHS[i] + '"></path>';
@@ -744,28 +734,17 @@ return L.view.extend({
 			var lastPt = pts[pts.length - 1].split(' ');
 			var gradId = 'spark-grad-' + targetId;
 
-			/* 极简模式：不创建渐变 defs / 面积填充 / 脉冲圆点，只保留折线与端点 */
-			if (window.AtUimode && typeof window.AtUimode.current === 'function'
-				&& window.AtUimode.current() === 'minimal') {
-				box.innerHTML =
-					'<svg viewBox="0 0 100 36" width="90" height="32">' +
-					'  <path d="' + pathD + '" fill="none" stroke="' + color + '" stroke-width="2.2" stroke-linecap="round"/>' +
-					'  <circle cx="' + lastPt[0] + '" cy="' + lastPt[1] + '" r="2.5" fill="' + color + '"/>' +
-					'</svg>';
-				return;
-			}
-
 			box.innerHTML =
 				'<svg viewBox="0 0 100 36" width="90" height="32">' +
 				'  <defs>' +
 				'    <linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1">' +
-				'      <stop offset="0%" stop-color="' + color + '" stop-opacity="0.38"/>' +
+				'      <stop offset="0%" stop-color="' + color + '" stop-opacity="0.28"/>' +
 				'      <stop offset="100%" stop-color="' + color + '" stop-opacity="0.0"/>' +
 				'    </linearGradient>' +
 				'  </defs>' +
 				'  <path d="' + pathD + ' L 100 36 L 0 36 Z" fill="url(#' + gradId + ')"/>' +
-				'  <path d="' + pathD + '" fill="none" stroke="' + color + '" stroke-width="2.2" stroke-linecap="round"/>' +
-				'  <circle cx="' + lastPt[0] + '" cy="' + lastPt[1] + '" r="3" fill="' + color + '" class="mt-beacon-dot"/>' +
+				'  <path d="' + pathD + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round"/>' +
+				'  <circle cx="' + lastPt[0] + '" cy="' + lastPt[1] + '" r="2.6" fill="' + color + '"/>' +
 				'</svg>';
 		}
 
@@ -1212,11 +1191,6 @@ return L.view.extend({
 				return null;
 			}
 
-			/* 极简模式：数据/曲线计算完全共用，只跳过纯视觉装饰层
-			 * （渐变面积、质量分区背景带、末端脉冲点与 defs），减少 DOM 与持续动画。 */
-			var minimalChart = !!(window.AtUimode && typeof window.AtUimode.current === 'function'
-				&& window.AtUimode.current() === 'minimal');
-
 			/* ---- 背景质量分区带（窄屏不标注档位文字，避免拥挤） ---- */
 			var bands = '';
 			for (var b = 0; b < SIGNAL_TIERS.length; b++) {
@@ -1280,8 +1254,8 @@ return L.view.extend({
 			/* ---- 主曲线层（按图例可见性渲染） ---- */
 			var seriesLayer = '';
 			if (chartSeries.rsrp) {
-				seriesLayer += (minimalChart ? '' : '<path d="' + areaPathFor('rsrp') + '" fill="url(#rsrp-area)"/>') +
-					'<path d="' + strokePathFor('rsrp') + '" fill="none" stroke="' + CHART_COLORS.rsrp + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+				seriesLayer += '<path d="' + areaPathFor('rsrp') + '" fill="url(#rsrp-area)"/>' +
+					'<path d="' + strokePathFor('rsrp') + '" fill="none" stroke="' + CHART_COLORS.rsrp + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
 					isolatedDotsFor(seriesMeta[0]);
 			}
 			if (chartSeries.sinr) {
@@ -1323,11 +1297,10 @@ return L.view.extend({
 			}
 			var tierY = 44 + activeMeta.length * rowH - 4;
 
-			if (minimalChart) { bands = ''; endDots = ''; }
-			var defsLayer = minimalChart ? '' :
+			var defsLayer =
 				'  <defs>' +
 				'    <linearGradient id="rsrp-area" x1="0" y1="0" x2="0" y2="1">' +
-				'      <stop offset="0%" stop-color="' + CHART_COLORS.rsrp + '" stop-opacity="0.35"/>' +
+				'      <stop offset="0%" stop-color="' + CHART_COLORS.rsrp + '" stop-opacity="0.24"/>' +
 				'      <stop offset="100%" stop-color="' + CHART_COLORS.rsrp + '" stop-opacity="0.02"/>' +
 				'    </linearGradient>' +
 				'  </defs>';
@@ -1341,7 +1314,7 @@ return L.view.extend({
 				grid +
 				/* 主/副曲线 */
 				seriesLayer +
-				/* 末端脉冲点 */
+				/* 末端采样点 */
 				endDots +
 				/* 时间横轴 */
 				'  <text x="' + padL + '" y="' + (h - 8) + '" font-size="' + fsTime + '" font-family="monospace" fill="var(--mt5700-text-muted)" text-anchor="start">' + firstTime + '</text>' +
@@ -1349,10 +1322,10 @@ return L.view.extend({
 				'  <text x="' + (w - padR) + '" y="' + (h - 8) + '" font-size="' + fsTime + '" font-family="monospace" fill="var(--mt5700-text-muted)" text-anchor="end">' + lastTime + '</text>' +
 				/* 悬浮层：十字准星 + 可见序列指示点 + 数据卡 */
 				'  <g id="mt-trend-hover-layer" style="display:none; pointer-events:none;">' +
-				'    <line id="mt-hover-crosshair" x1="0" y1="' + padT + '" x2="0" y2="' + bottom + '" stroke="#a78bfa" stroke-width="1.4" stroke-dasharray="3 3"/>' +
+				'    <line id="mt-hover-crosshair" x1="0" y1="' + padT + '" x2="0" y2="' + bottom + '" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="3 3"/>' +
 				hoverDots +
 				'    <g id="mt-hover-tip-card" transform="translate(0, 0)">' +
-				'      <rect x="0" y="0" width="' + tipW + '" height="' + tipH + '" rx="9" fill="rgba(15, 23, 42, 0.94)" stroke="rgba(167, 139, 250, 0.6)" stroke-width="1.2"/>' +
+				'      <rect x="0" y="0" width="' + tipW + '" height="' + tipH + '" rx="8" fill="rgba(15, 23, 42, 0.94)" stroke="rgba(56, 189, 248, 0.55)" stroke-width="1.2"/>' +
 				'      <text id="mt-tip-val-time" x="14" y="22" fill="#f8fafc" font-size="' + tipFsTitle + '" font-weight="bold" font-family="sans-serif">时间: --:--:--</text>' +
 				tipRows +
 				'      <text id="mt-tip-val-tier" x="14" y="' + tierY + '" fill="#94a3b8" font-size="' + tipFs + '" font-family="monospace">质量: —</text>' +
@@ -1617,8 +1590,8 @@ return L.view.extend({
 			// 火花线只渲染 pushTrafficSample() 采到的真实点（按当前来源），
 			// 为 0 则如实画 0，严禁 Math.random 伪造；本函数被使用量轮询、
 			// 清零 / 持久化按钮等多处复用，绝不能在这里重复推点。
-			renderMiniSparkline('spark-dl-box', sparkDown, '#38bdf8');
-			renderMiniSparkline('spark-ul-box', sparkUp, '#ec4899');
+			renderMiniSparkline('spark-dl-box', sparkDown, '#0284c7');
+			renderMiniSparkline('spark-ul-box', sparkUp, '#14b8a6');
 
 			/* 本次使用量（设备侧累计，来自 netrate 返回的 usage） */
 			var u = state.usage;
@@ -1952,7 +1925,7 @@ return L.view.extend({
 					'    </div>' +
 					'    <div style="text-align:right; min-width:58px;">' +
 					'      <div style="font-size:11px; color:var(--mt5700-text-muted);">RSRQ</div>' +
-					'      <div style="font-family:monospace; font-size:13px; font-weight:700; color:' + (c.rsrq != null ? 'var(--mt5700-purple)' : 'var(--mt5700-text-muted)') + ';">' + rsrqStr + '</div>' +
+					'      <div style="font-family:monospace; font-size:13px; font-weight:700; color:' + (c.rsrq != null ? 'var(--mt5700-amber)' : 'var(--mt5700-text-muted)') + ';">' + rsrqStr + '</div>' +
 					'    </div>' +
 					'    <div style="text-align:right; min-width:58px;">' +
 					'      <div style="font-size:11px; color:var(--mt5700-text-muted);">SINR</div>' +
@@ -1965,7 +1938,7 @@ return L.view.extend({
 
 			if (!isCA) {
 				caHtml +=
-					'<div style="padding:10px 14px; background:rgba(139,92,246,0.04); border-radius:8px; border:1px solid rgba(139,92,246,0.15); font-size:12px; color:var(--mt5700-text-secondary); margin-top:2px;">' +
+					'<div style="padding:10px 14px; background:rgba(8,124,186,0.05); border-radius:8px; border:1px solid rgba(8,124,186,0.18); font-size:12px; color:var(--mt5700-text-secondary); margin-top:2px;">' +
 					'  <strong style="color:var(--mt5700-text);">当前处于单载波运行模式</strong> · 模组或基站当前未激活辅分量载波 (SCC) 聚合' +
 					'</div>';
 			}

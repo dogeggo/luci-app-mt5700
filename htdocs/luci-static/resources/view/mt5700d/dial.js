@@ -27,7 +27,7 @@ return L.view.extend({
 		/* 注入本页局部美化样式 */
 		var dialStyle = E('style', {}, [
 			'/* 拨号顶栏指标概览 */',
-			'.mt-dial-overview { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 16px; background: rgba(139, 92, 246, 0.05); border: 1px solid rgba(139, 92, 246, 0.15); border-radius: 12px; margin-bottom: 16px; }',
+			'.mt-dial-overview { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 16px; background: rgba(8, 124, 186, 0.05); border: 1px solid rgba(8, 124, 186, 0.18); border-radius: 8px; margin-bottom: 16px; }',
 			'.mt-dial-item { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }',
 			'.mt-dial-label { color: var(--mt5700-text-secondary); font-size: 12px; }',
 			'/* 常用 APN 预设胶囊（按「公众卡 / 物联网卡」分组） */',
@@ -47,24 +47,24 @@ return L.view.extend({
 			'.mt-switch-title { font-size: 13.5px; font-weight: 600; color: var(--mt5700-text); }',
 			'.mt-switch-desc { font-size: 12px; color: var(--mt5700-text-secondary); }',
 			'/* 提示条美化 */',
-			'.mt-pdp-note { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 10px; background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(139, 92, 246, 0.05)); border: 1px solid rgba(56, 189, 248, 0.25); font-size: 12.5px; line-height: 1.6; color: var(--mt5700-text); margin-bottom: 16px; }',
+			'.mt-pdp-note { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 8px; background: rgba(8, 124, 186, 0.06); border: 1px solid rgba(8, 124, 186, 0.22); font-size: 12.5px; line-height: 1.6; color: var(--mt5700-text); margin-bottom: 16px; }',
 			'.mt-pdp-note-icon { font-size: 16px; flex-shrink: 0; line-height: 1.2; }',
 			'/* PDP 卡片网格与视图优化 */',
 			'.mt-pdp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }',
-			'.mt-pdp-card { display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px; border-radius: 12px; background: rgba(125, 125, 125, 0.03); border: 1px solid var(--mt5700-border); transition: all 0.2s ease; }',
-			'.mt-pdp-card:hover { transform: translateY(-2px); border-color: rgba(139, 92, 246, 0.35); box-shadow: 0 4px 12px rgba(139, 92, 246, 0.08); }',
-			'.mt-pdp-card.is-active { border-color: rgba(16, 185, 129, 0.35); background: linear-gradient(135deg, rgba(16, 185, 129, 0.04), rgba(125, 125, 125, 0.02)); }',
+			'.mt-pdp-card { display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px; border-radius: 8px; background: var(--mt5700-subtle-bg); border: 1px solid var(--mt5700-border); transition: border-color 0.15s ease, box-shadow 0.15s ease; }',
+			'.mt-pdp-card:hover { border-color: var(--mt5700-accent); box-shadow: var(--mt5700-sh-2); }',
+			'.mt-pdp-card.is-active { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.04); }',
 			'.mt-pdp-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }',
 			'.mt-pdp-card-tags { display: flex; align-items: center; gap: 6px; }',
-			'.mt-pdp-cid { font-size: 13px; font-weight: 700; font-family: var(--mt5700-font-mono); color: #7c3aed; background: rgba(139, 92, 246, 0.1); padding: 2px 8px; border-radius: 6px; }',
+			'.mt-pdp-cid { font-size: 13px; font-weight: 700; font-family: var(--mt5700-font-mono); color: #087cba; background: rgba(8, 124, 186, 0.12); padding: 2px 8px; border-radius: 5px; }',
 			'.mt-pdp-card-body { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }',
 			'.mt-pdp-field { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; }',
 			'.mt-pdp-field-k { color: var(--mt5700-text-secondary); }',
 			'.mt-pdp-field-v { font-weight: 600; color: var(--mt5700-text); }',
 			'.mt-pdp-card-actions { display: flex; gap: 6px; padding-top: 10px; border-top: 1px dashed var(--mt5700-divider); }',
 			'.mt-pdp-card-actions .mt5700-btn { flex: 1; padding: 6px 4px; font-size: 12px; justify-content: center; text-align: center; }',
-			'.mt-pdp-card-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px 16px; border-radius: 12px; border: 2px dashed rgba(139, 92, 246, 0.3); background: rgba(139, 92, 246, 0.02); cursor: pointer; transition: all 0.2s ease; min-height: 130px; }',
-			'.mt-pdp-card-add:hover { border-color: #8b5cf6; background: rgba(139, 92, 246, 0.07); transform: translateY(-2px); }',
+			'.mt-pdp-card-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px 16px; border-radius: 8px; border: 2px dashed rgba(8, 124, 186, 0.35); background: rgba(8, 124, 186, 0.03); cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; min-height: 130px; }',
+			'.mt-pdp-card-add:hover { border-color: var(--mt5700-accent); background: rgba(8, 124, 186, 0.08); }',
 			'/* 紧凑表格视图约束 */',
 			'.mt-pdp-table-wrap { max-width: 960px; margin: 0 auto; }',
 			'/* 手机端：PDP 网格单列全宽，操作按钮一行三等分；表格视图 ≤768px 由',
@@ -86,8 +86,8 @@ return L.view.extend({
 			'}',
 			'/* 底部暂存条适配 */',
 			'.mt5700-applybar { z-index: 100; }',
-			/* 暗色模式：CID 徽章 #7c3aed 压在深卡片底上对比度不足，提到 400 级 */
-			'html.at-dark .mt-pdp-cid { color: #c4b5fd; }'
+			/* 暗色模式：CID 徽章在深卡片底上提亮至技术浅蓝 */
+			'html.at-dark .mt-pdp-cid { color: #7dd3fc; background: rgba(56, 189, 248, 0.16); }'
 		].join('\n'));
 		body.appendChild(dialStyle);
 
@@ -264,7 +264,7 @@ return L.view.extend({
 		var dialOverview = E('div', { 'class': 'mt-dial-overview' });
 		dialCard._body.appendChild(dialOverview);
 
-		/* 自动拨号开关行（二次元圆润 Switch） */
+		/* 自动拨号开关行 */
 		var switchRow = E('div', { 'class': 'mt-switch-row' });
 		var switchInfo = E('div', { 'class': 'mt-switch-info' });
 		switchInfo.appendChild(E('span', { 'class': 'mt-switch-title' }, '自动拨号 (Auto Dial)'));
@@ -580,7 +580,7 @@ return L.view.extend({
 
 				// 末尾添加 "+ 新增 PDP 上下文" 快捷卡片
 				var addCard = E('div', { 'class': 'mt-pdp-card-add' });
-				addCard.appendChild(E('span', { style: 'font-size:26px; line-height:1; color:#8b5cf6; font-weight:bold;' }, '+'));
+				addCard.appendChild(E('span', { style: 'font-size:26px; line-height:1; color:var(--mt5700-accent); font-weight:bold;' }, '+'));
 				addCard.appendChild(E('span', { style: 'font-size:13.5px; font-weight:600; color:var(--mt5700-text);' }, '新增 PDP 上下文'));
 				addCard.appendChild(E('span', { style: 'font-size:11.5px; color:var(--mt5700-text-secondary);' }, '配置新的 CGDCONT 数据通道'));
 				addCard.addEventListener('click', function () { openEdit(null); });

@@ -43,7 +43,7 @@ return L.view.extend({
 			'.mt-therm-badge-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }',
 			'.mt-therm-stat-chip { font-size: 12px; padding: 4px 10px; border-radius: 8px; background: rgba(125, 125, 125, 0.06); border: 1px solid var(--mt5700-border); color: var(--mt5700-text-secondary); }',
 			/* 网络系统配置 (SYSCFGEX) 紧凑排版优化 */
-			'.mt-sys-overview { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 12px; background: linear-gradient(135deg, rgba(139, 92, 246, 0.05), rgba(14, 165, 233, 0.04)); border: 1px solid rgba(139, 92, 246, 0.16); border-radius: 10px; margin-bottom: 8px; }',
+			'.mt-sys-overview { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 12px; background: rgba(8, 124, 186, 0.05); border: 1px solid rgba(8, 124, 186, 0.18); border-radius: 8px; margin-bottom: 8px; }',
 			'.mt-sys-stat-item { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; }',
 			'.mt-sys-stat-label { color: var(--mt5700-text-secondary); font-size: 11px; }',
 			'.mt-sys-tip { font-size: 11.5px; color: var(--mt5700-text-secondary); padding: 5px 10px; border-radius: 8px; background: rgba(14, 165, 233, 0.05); border: 1px solid rgba(14, 165, 233, 0.15); margin-bottom: 8px; line-height: 1.45; }',
@@ -62,13 +62,13 @@ return L.view.extend({
 			'  .mt-sys-acq-cards { grid-template-columns: 1fr; gap: 6px; }',
 			'}',
 			'.mt-sys-acq-cards .mt5700-radio-card { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; background: var(--mt5700-card-bg); border: 1px solid var(--mt5700-border); transition: all 0.2s ease; min-height: 38px; }',
-			'.mt-sys-acq-cards .mt5700-radio-card:hover { transform: translateY(-1px); border-color: rgba(139, 92, 246, 0.4); box-shadow: 0 3px 10px rgba(139, 92, 246, 0.08); }',
-			'.mt-sys-acq-cards .mt5700-radio-card.mt5700-radio-card-active, .mt-sys-acq-cards .mt5700-radio-card:has(input[type="radio"]:checked) { border-color: #8b5cf6; background: linear-gradient(135deg, rgba(139, 92, 246, 0.08), rgba(14, 165, 233, 0.03)); box-shadow: 0 3px 10px rgba(139, 92, 246, 0.12); }',
+			'.mt-sys-acq-cards .mt5700-radio-card:hover { border-color: var(--mt5700-accent); box-shadow: var(--mt5700-sh-1); }',
+			'.mt-sys-acq-cards .mt5700-radio-card.mt5700-radio-card-active, .mt-sys-acq-cards .mt5700-radio-card:has(input[type="radio"]:checked) { border-color: var(--mt5700-accent); background: rgba(8, 124, 186, 0.07); box-shadow: var(--mt5700-sh-1); }',
 			'.mt-sys-acq-cards .mt5700-radio-card-dot { margin-top: 0; }',
 			'.mt-sys-acq-cards .mt5700-radio-card-body { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: 1 1 auto; min-width: 0; }',
 			'.mt-sys-acq-cards .mt5700-radio-card-head { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; min-width: 0; }',
 			'.mt-sys-acq-cards .mt5700-radio-card-title { font-size: 12.5px; font-weight: 600; color: var(--mt5700-text); white-space: nowrap; }',
-			'.mt-sys-acq-cards .mt5700-radio-card-badge { font-size: 10px; padding: 0 5px; border-radius: 999px; background: rgba(139, 92, 246, 0.15); color: #7c3aed; font-weight: 600; flex-shrink: 0; }',
+			'.mt-sys-acq-cards .mt5700-radio-card-badge { font-size: 10px; padding: 0 5px; border-radius: 999px; background: rgba(8, 124, 186, 0.14); color: #087cba; font-weight: 600; flex-shrink: 0; }',
 			'.mt-sys-acq-cards .mt5700-radio-card-code { font-size: 10px; font-family: var(--mt5700-font-mono); padding: 1px 5px; border-radius: 4px; background: rgba(125, 125, 125, 0.08); color: var(--mt5700-text-secondary); margin-top: 0; flex-shrink: 0; white-space: nowrap; }',
 			'/* 左右对称双面板紧凑布局 */',
 			'.mt-sys-subpanel { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; background: rgba(125, 125, 125, 0.025); border: 1px solid var(--mt5700-border); border-radius: 10px; }',
@@ -110,7 +110,7 @@ return L.view.extend({
 			'.mt5700-btn-warn:hover:not(:disabled) { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.6); }',
 			/* 暗色模式提亮：以上是 500~600 级字色，压在深卡片底 rgba(22,27,46) 上
 			   10~11px 小字对比度不足，夜间看不清。与 mt5700.css 的 at-dark 徽章同口径。 */
-			'html.at-dark .mt-sys-acq-cards .mt5700-radio-card-badge { color: #c4b5fd; }',
+			'html.at-dark .mt-sys-acq-cards .mt5700-radio-card-badge { color: #7dd3fc; background: rgba(56, 189, 248, 0.16); }',
 			'html.at-dark .mt-sys-srv-note { color: #fbbf24; }',
 			'html.at-dark .mt5700-btn-warn { color: #fbbf24; }'
 		].join('\n'));

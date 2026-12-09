@@ -38,7 +38,9 @@ function check(name, ok, detail) {
 function listFiles() {
 	try {
 		const out = execSync('git ls-files -z', { cwd: root, encoding: 'buffer', stdio: ['ignore', 'pipe', 'ignore'] });
-		return out.toString('utf8').split('\u0000').filter(Boolean);
+		return out.toString('utf8').split('\u0000').filter(function (f) {
+			return f && fs.existsSync(path.join(root, f));
+		});
 	} catch (e) {
 		const acc = [];
 		(function walk(dir) {

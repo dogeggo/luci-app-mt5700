@@ -1,134 +1,119 @@
 /* ==========================================================================
-   MT5700 LuCI - Soft Anime Design System v2.14.0
-   柔和二次元风 · LuCI 插件界面设计方案
-   OpenWrt x LuCI x Soft Anime | 软萌配色 · 玻璃拟物 · 精致动态 SVG
+   MT5700 LuCI — 现代 OpenWrt 网络控制台样式系统 v3.0.0
+   简洁中性卡片 · 技术蓝主色 · 自动适配 LuCI 明暗主题
    ========================================================================== */
 
 :root {
   /*
-   * 基础观感优先沿用当前 LuCI 主题的 CSS 变量（不同主题命名不同，
-   * 这里用最常见的几个做兜底链；主题未定义时回落插件自带配色，行为不变）。
-   * 插件不再自带任何主题切换逻辑，明暗由 OpenWrt 全局主题控制。
+   * 基础观感优先沿用当前 LuCI 主题的 CSS 变量，主题未定义时回落现代中性色板。
+   * 明暗切换由 OpenWrt 全局主题与 mt5700d/theme.js 控制。
    */
-  --mt5700-anime-bg: var(--background-color, linear-gradient(135deg, #f5f3ff 0%, #ede9fe 40%, #e0f2fe 100%));
-  --mt5700-bg: var(--background-color, rgba(245, 243, 255, 0.75));
-  --mt5700-card-bg: var(--card-background-color, var(--background-color, rgba(255, 255, 255, 0.85)));
-  --mt5700-card-bg-hover: var(--card-background-color-hover, var(--card-background-color, rgba(255, 255, 255, 0.95)));
-  --mt5700-glass-bg: var(--card-background-color, rgba(255, 255, 255, 0.72));
-  --mt5700-float-bg: var(--background-color, rgba(255, 255, 255, 0.92));
-  --mt5700-subtle-bg: var(--background-color-muted, rgba(245, 243, 255, 0.65));
-  --mt5700-text: var(--text-color, #1e1b4b);
-  --mt5700-text-secondary: var(--text-color-secondary, var(--text-color, #475569));
-  --mt5700-text-muted: var(--text-color-muted, var(--text-color-secondary, #64748b));
-  --mt5700-border: var(--border-color, rgba(255, 255, 255, 0.95));
-  --mt5700-border-subtle: var(--border-color-muted, rgba(203, 213, 225, 0.45));
-  --mt5700-border-focus: rgba(139, 92, 246, 0.45);
-  --mt5700-divider: rgba(139, 92, 246, 0.08);
+  --mt5700-bg: var(--background-color, #f1f5f9);
+  --mt5700-card-bg: var(--card-background-color, #ffffff);
+  --mt5700-card-bg-hover: var(--card-background-color-hover, #f8fafc);
+  --mt5700-glass-bg: #f8fafc;
+  --mt5700-float-bg: #ffffff;
+  --mt5700-subtle-bg: var(--background-color-muted, #f1f5f9);
+  --mt5700-text: var(--text-color, #0f172a);
+  --mt5700-text-secondary: var(--text-color-secondary, #475569);
+  --mt5700-text-muted: var(--text-color-muted, #64748b);
+  --mt5700-border: var(--border-color, #cbd5e1);
+  --mt5700-border-subtle: var(--border-color-muted, #e2e8f0);
+  --mt5700-border-focus: #087cba;
+  --mt5700-divider: #e2e8f0;
 
-  /* 柔和二次元强调色 */
-  --mt5700-accent: #8b5cf6;
-  --mt5700-accent-light: #a78bfa;
-  --mt5700-accent-pale: #ede9fe;
-  --mt5700-cyan: #0ea5e9;
+  /* 技术蓝主色与语义色 */
+  --mt5700-accent: #087cba;
+  --mt5700-accent-light: #0284c7;
+  --mt5700-accent-pale: rgba(8, 124, 186, 0.1);
+  --mt5700-cyan: #0284c7;
   --mt5700-cyan-light: #38bdf8;
-  --mt5700-cyan-pale: #e0f2fe;
-  --mt5700-pink: #ec4899;
-  --mt5700-pink-light: #f472b6;
-  --mt5700-pink-pale: #fce7f3;
-  --mt5700-green: #10b981;
-  --mt5700-green-light: #34d399;
+  --mt5700-cyan-pale: rgba(2, 132, 199, 0.12);
+  --mt5700-green: #0f9d63;
+  --mt5700-green-light: #10b981;
   --mt5700-green-pale: #d1fae5;
-  --mt5700-amber: #f59e0b;
-  --mt5700-danger: #ef4444;
+  --mt5700-amber: #d97706;
+  --mt5700-danger: #dc2626;
 
-  /* 阴影体系 */
-  --mt5700-sh-1: 0 4px 12px rgba(139, 92, 246, 0.05);
-  --mt5700-sh-2: 0 10px 28px -4px rgba(124, 58, 237, 0.08), 0 4px 12px -2px rgba(14, 165, 233, 0.05);
-  --mt5700-sh-3: 0 18px 42px -6px rgba(124, 58, 237, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.95);
-  --mt5700-sh-float: 0 20px 50px rgba(139, 92, 246, 0.15);
+  /* 轻盈控制台阴影体系 */
+  --mt5700-sh-1: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --mt5700-sh-2: 0 1px 3px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --mt5700-sh-3: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --mt5700-sh-float: 0 10px 28px rgba(15, 23, 42, 0.14);
   --mt5700-shadow-sm: var(--mt5700-sh-1);
   --mt5700-shadow-md: var(--mt5700-sh-2);
   --mt5700-shadow-lg: var(--mt5700-sh-3);
   --mt5700-shadow-xl: var(--mt5700-sh-float);
 
-  --mt5700-radius-sm: 8px;
-  --mt5700-radius-md: 14px;
-  --mt5700-radius-lg: 18px;
-  --mt5700-radius-xl: 24px;
+  --mt5700-radius-sm: 6px;
+  --mt5700-radius-md: 8px;
+  --mt5700-radius-lg: 10px;
+  --mt5700-radius-xl: 12px;
   --mt5700-radius-full: 9999px;
-
-  --mt5700-blur: 20px;
-  --mt5700-saturate: 180%;
-  --mt5700-glass: blur(var(--mt5700-blur)) saturate(var(--mt5700-saturate));
 }html.at-dark {
-    --mt5700-anime-bg: linear-gradient(145deg, #0d111e 0%, #13182b 50%, #1a1635 100%);
-    --mt5700-bg: rgba(13, 17, 30, 0.85);
-    --mt5700-card-bg: rgba(22, 27, 46, 0.86);
-    --mt5700-card-bg-hover: rgba(28, 34, 58, 0.95);
-    --mt5700-glass-bg: rgba(22, 27, 46, 0.75);
-    --mt5700-float-bg: rgba(26, 31, 54, 0.95);
-    --mt5700-subtle-bg: rgba(30, 36, 62, 0.6);
+    --mt5700-bg: #0f172a;
+    --mt5700-card-bg: #161e2e;
+    --mt5700-card-bg-hover: #1e293b;
+    --mt5700-glass-bg: #1a2335;
+    --mt5700-float-bg: #1a2335;
+    --mt5700-subtle-bg: #1e293b;
     --mt5700-text: #f1f5f9;
-    --mt5700-text-secondary: #94a3b8;
-    /* muted 由 #64748b 提到 #8fa3b8：暗底上 11~12px 次要小字（时间戳、说明）
-       原值只有约 3.7:1，未达 4.5:1，夜间看不清。 */
+    --mt5700-text-secondary: #cbd5e1;
+    /* muted 提到 #8fa3b8：保证暗底上 11~12px 次要小字对比度 >= 4.5:1 */
     --mt5700-text-muted: #8fa3b8;
-    --mt5700-border: rgba(139, 92, 246, 0.22);
-    --mt5700-border-subtle: rgba(148, 163, 184, 0.15);
-    --mt5700-border-focus: rgba(167, 139, 250, 0.6);
-    --mt5700-divider: rgba(139, 92, 246, 0.12);
-    --mt5700-accent-pale: rgba(139, 92, 246, 0.18);
-    --mt5700-cyan-pale: rgba(14, 165, 233, 0.18);
-    --mt5700-pink-pale: rgba(236, 72, 153, 0.18);
-    --mt5700-green-pale: rgba(16, 185, 129, 0.18);
+    --mt5700-border: #2a364d;
+    --mt5700-border-subtle: #243045;
+    --mt5700-border-focus: #38bdf8;
+    --mt5700-divider: rgba(148, 163, 184, 0.14);
+    --mt5700-accent: #38bdf8;
+    --mt5700-accent-light: #7dd3fc;
+    --mt5700-accent-pale: rgba(56, 189, 248, 0.14);
+    --mt5700-cyan: #38bdf8;
+    --mt5700-cyan-pale: rgba(56, 189, 248, 0.14);
+    --mt5700-green-pale: rgba(16, 185, 129, 0.16);
   }/* ================== 通用容器与页面框架 ================== */
-.mt5700-page, .mt-anime-container {
+.mt5700-page, .mt-status-container {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   width: 100%;
   max-width: 1400px;
   margin: 12px auto;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   color: var(--mt5700-text);
-}/* ================== Hero 头部横幅 (支持软萌二次元形象与气泡) ================== */
+}/* ================== 页面头部标题栏 ================== */
 .mt5700-hero-card {
   background: var(--mt5700-card-bg);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid var(--mt5700-border);
-  border-radius: var(--mt5700-radius-xl);
-  box-shadow: var(--mt5700-shadow-lg);
-  padding: 22px 28px;
+  border-left: 3px solid var(--mt5700-accent);
+  border-radius: var(--mt5700-radius-lg);
+  box-shadow: var(--mt5700-sh-1);
+  padding: 12px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   position: relative;
   overflow: visible;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }.mt5700-hero-content {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  z-index: 2;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
 }.mt5700-hero-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
+  padding: 2px 10px;
   border-radius: 9999px;
-  background: var(--mt5700-green-pale);
-  color: var(--mt5700-green);
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  font-size: 12px;
-  font-weight: 700;
-  box-shadow: 0 0 10px rgba(16, 185, 129, 0.15);
+  background: var(--mt5700-accent-pale);
+  color: var(--mt5700-accent);
+  border: 1px solid rgba(8, 124, 186, 0.25);
+  font-size: 11px;
+  font-weight: 600;
   width: fit-content;
 }.mt5700-hero-badge-dot, /*
- * 状态圆点：重做为「flex 子项」定位 —— 容器一律 inline-flex + align-items:center，
- * 圆点自身不再依赖 inline 基线（空 inline-block 按基线对齐必然偏上），
- * 也不再使用发光阴影（阴影会撑大视觉重心，看起来比文字高）。
- * 尺寸取 6px，与 11~12px 字号的状态文字视觉重量匹配；间距由容器 gap 统一控制。
+ * 状态圆点：flex 子项定位，容器一律 inline-flex + align-items:center。
  */
 .mt-beacon-dot {
   display: block;
@@ -137,56 +122,45 @@
   height: 6px;
   border-radius: 50%;
   background: currentColor;
-  /* 兼容非 flex 的兜底场景（如被内联进普通文本） */
   vertical-align: middle;
   align-self: center;
-  /* 作为 SVG <circle> 使用时按自身中心缩放，避免脉冲期间点位漂移 */
   transform-origin: center;
   animation: mt-beacon-pulse 1.8s infinite ease-in-out;
 }@keyframes mt-beacon-pulse {0% { transform: scale(0.85); opacity: 0.55; }50% { transform: scale(1.05); opacity: 1; }100% { transform: scale(0.85); opacity: 0.55; }
 }.mt5700-hero-title {
   margin: 0;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--mt5700-text);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
+  line-height: 1.3;
 }.mt5700-hero-desc {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--mt5700-text-secondary);
-  font-weight: 500;
+  font-weight: 400;
+  line-height: 1.5;
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-}/* Mascot + Bubble + Theme Toggle */
-.mt5700-hero-art {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  z-index: 2;
-}@keyframes mt-mascot-float {0%, 100% { transform: translateY(0); }50% { transform: translateY(-5px); }
 }/* ================== 卡片样式 (Card) ================== */
 .mt5700-card, .mt-card {
   background: var(--mt5700-card-bg);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid var(--mt5700-border);
   border-radius: var(--mt5700-radius-lg);
-  box-shadow: var(--mt5700-shadow-md);
-  padding: 20px;
+  box-shadow: var(--mt5700-sh-2);
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
   position: relative;
   overflow: hidden;
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }.mt5700-card:hover, .mt-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--mt5700-shadow-lg);
   border-color: var(--mt5700-accent-light);
 }.mt5700-card-header, .mt-card-head {
   display: flex;
@@ -210,13 +184,13 @@
   align-items: center;
   gap: 4px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   font-family: "JetBrains Mono", Consolas, monospace;
   padding: 2px 8px;
   border-radius: 9999px;
   background: var(--mt5700-accent-pale);
   color: var(--mt5700-accent);
-  border: 1px solid rgba(139, 92, 246, 0.25);
+  border: 1px solid rgba(8, 124, 186, 0.25);
 }/* ================== 3 核心指标网格 (3 Stat Cards Grid) ================== */
 .mt-stat-grid {
   display: grid;
@@ -595,8 +569,11 @@
   background: var(--mt5700-cyan-pale);
   color: var(--mt5700-cyan);
 }.mt-traffic-icon.ul {
-  background: var(--mt5700-pink-pale);
-  color: var(--mt5700-pink);
+  background: rgba(13, 148, 136, 0.14);
+  color: #0d9488;
+}html.at-dark .mt-traffic-icon.ul {
+  background: rgba(20, 184, 166, 0.16);
+  color: #14b8a6;
 }.mt-traffic-details {
   display: flex;
   flex-direction: column;
@@ -651,9 +628,9 @@
   border-color: var(--mt5700-accent);
   background: var(--mt5700-accent);
 }.mt-usage-btn.danger:hover {
-  color: var(--mt5700-pink);
-  border-color: var(--mt5700-pink);
-  background: var(--mt5700-pink-pale);
+  color: var(--mt5700-danger);
+  border-color: var(--mt5700-danger);
+  background: rgba(220, 38, 38, 0.1);
 }.mt-usage-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -713,7 +690,7 @@
 }.mt-usage-cell.auto .mt-usage-auto .mt-usage-days:focus {
   outline: none;
   border-color: var(--mt5700-border-focus) !important;
-  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.16) !important;
+  box-shadow: 0 0 0 2px rgba(8, 124, 186, 0.18) !important;
 }.mt-usage-unit {
   font-size: 10.5px;
   font-weight: 600;
@@ -780,7 +757,7 @@
 }.mt-tab-btn.active {
   background: var(--mt5700-card-bg);
   color: var(--mt5700-accent);
-  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.12);
+  box-shadow: var(--mt5700-sh-1);
   border: 1px solid var(--mt5700-border);
 }.mt-info-table {
   width: 100%;
@@ -936,10 +913,9 @@
 }/* ================== 下方折叠面板 (高级遥测与硬件诊断) ================== */
 .mt-accordion-toggle {
   background: var(--mt5700-card-bg);
-  backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid var(--mt5700-border);
   border-radius: var(--mt5700-radius-lg);
-  padding: 14px 20px;
+  padding: 13px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -947,23 +923,22 @@
   font-weight: 700;
   color: var(--mt5700-text);
   cursor: pointer;
-  box-shadow: var(--mt5700-shadow-sm);
-  transition: all 0.2s ease;
+  box-shadow: var(--mt5700-sh-1);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
   user-select: none;
 }.mt-accordion-toggle:hover {
   background: var(--mt5700-card-bg-hover);
   border-color: var(--mt5700-accent-light);
-  transform: translateY(-1px);
 }.mt-accordion-content {
   display: flex;
   flex-direction: column;
   gap: 16px;
   margin-top: 12px;
-}/* ================== 短信中心 (SMS Center 软萌风) ================== */
+}/* ================== 短信中心 (SMS Center) ================== */
 .mt5700-sms-layout {
   display: grid;
   grid-template-columns: 320px 1fr;
-  gap: 18px;
+  gap: 16px;
   align-items: stretch;
 }/* ================== 响应式适配 (Responsive) ================== */
 @media (max-width: 960px) {.mt-stat-grid {
@@ -973,59 +948,46 @@
   }.mt5700-hero-card {
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
-    padding: 18px 20px;
-  }.mt5700-hero-art {
-    width: 100%;
-    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 16px;
   }.mt5700-sms-layout {
     grid-template-columns: 1fr;
   }
 }/* ==========================================================================
-   MT5700 LuCI 前端 - Modern Dimensional Layering 设计系统 v2
-   Soft Minimalism + Glassmorphic Materials + Modern Data Dashboard
-   Z 轴层级: L1 环境背景 / L2 主容器卡片 / L3 浮动数据卡片 / L4 按钮·图表·气泡
+   MT5700 LuCI 前端 — 现代控制台布局与组件基础层
    ========================================================================== */
 
 /* ---------- CSS Variables ---------- */
 :root {
-  /* 颜色 —— 白色毛玻璃 (White Frosted Glass) 现代设计体系 */
-  --mt5700-bg: rgba(240, 246, 252, 0.75);
-  --mt5700-card-bg: rgba(255, 255, 255, 0.80);
-  --mt5700-card-bg-hover: rgba(255, 255, 255, 0.92);
-  --mt5700-glass-bg: rgba(255, 255, 255, 0.70);
-  --mt5700-float-bg: rgba(255, 255, 255, 0.88);
-  --mt5700-text: #17324b;
-  --mt5700-text-secondary: #5a738e;
-  --mt5700-text-muted: #8ba3b6;
-  --mt5700-border: rgba(255, 255, 255, 0.85);
-  --mt5700-border-subtle: rgba(218, 230, 242, 0.85);
-  --mt5700-divider: rgba(23, 50, 75, 0.07);
+  --mt5700-bg: var(--background-color, #f1f5f9);
+  --mt5700-card-bg: var(--card-background-color, #ffffff);
+  --mt5700-card-bg-hover: var(--card-background-color-hover, #f8fafc);
+  --mt5700-glass-bg: #f8fafc;
+  --mt5700-float-bg: #ffffff;
+  --mt5700-text: var(--text-color, #0f172a);
+  --mt5700-text-secondary: var(--text-color-secondary, #475569);
+  --mt5700-text-muted: var(--text-color-muted, #64748b);
+  --mt5700-border: var(--border-color, #cbd5e1);
+  --mt5700-border-subtle: var(--border-color-muted, #e2e8f0);
+  --mt5700-divider: #e2e8f0;
 
-  /* 白色毛玻璃特效 */
-  --mt5700-blur: 24px;
-  --mt5700-saturate: 180%;
-  --mt5700-glass: blur(var(--mt5700-blur)) saturate(var(--mt5700-saturate));
-
-  /* 多层轻柔阴影 + 顶层微光反光 */
-  --mt5700-sh-1: 0 1px 3px rgba(18, 48, 86, 0.04), 0 2px 6px rgba(18, 48, 86, 0.04);
-  --mt5700-sh-2: 0 4px 12px rgba(18, 48, 86, 0.06), 0 10px 24px rgba(18, 48, 86, 0.05);
-  --mt5700-sh-3: 0 8px 24px rgba(18, 48, 86, 0.07), 0 20px 48px rgba(18, 48, 86, 0.06);
-  --mt5700-sh-float: 0 12px 36px rgba(18, 48, 86, 0.09), 0 28px 72px rgba(18, 48, 86, 0.07);
-  --mt5700-sh-inset: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(18, 48, 86, 0.03);
-  /* 焦点环 —— 对齐参考站点 --ring */
-  --mt5700-ring: 0 0 0 3px rgba(41, 169, 225, 0.22);
-  /* 兼容旧变量名（保留别名，避免外部或历史样式引用失效；当前样式层统一用 sh-*） */
+  /* 轻盈控制台阴影 */
+  --mt5700-sh-1: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --mt5700-sh-2: 0 1px 3px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --mt5700-sh-3: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --mt5700-sh-float: 0 10px 28px rgba(15, 23, 42, 0.14);
+  --mt5700-sh-inset: none;
+  --mt5700-ring: 0 0 0 3px rgba(8, 124, 186, 0.22);
   --mt5700-shadow-sm: var(--mt5700-sh-1);
   --mt5700-shadow-md: var(--mt5700-sh-2);
   --mt5700-shadow-lg: var(--mt5700-sh-3);
   --mt5700-shadow-xl: var(--mt5700-sh-float);
 
-  /* 圆角档位 —— 中档对齐通用 --radius: .85rem */
-  --mt5700-radius-sm: 7px;
-  --mt5700-radius-md: 10px;
-  --mt5700-radius-lg: 14px;
-  --mt5700-radius-xl: 18px;
+  /* 圆角档位 */
+  --mt5700-radius-sm: 6px;
+  --mt5700-radius-md: 8px;
+  --mt5700-radius-lg: 10px;
+  --mt5700-radius-xl: 12px;
   --mt5700-radius-full: 9999px;
 
   /* 间距 */
@@ -1035,28 +997,29 @@
   --mt5700-space-lg: 24px;
   --mt5700-space-xl: 32px;
 
-  /* 圆角与动效 —— 对齐参考站点 --radius / --motion-* */
+  /* 动效 */
   --mt5700-ease: cubic-bezier(0.22, 0.8, 0.25, 1);
-  --mt5700-dur-control: 0.22s;
-  --mt5700-dur-panel: 0.34s;
+  --mt5700-dur-control: 0.18s;
+  --mt5700-dur-panel: 0.24s;
 
-  /* 状态色 —— 主色改为参考站点青色系，语义色保持高辨识度 */
+  /* 技术蓝主色与语义色 */
   --mt5700-accent: #087cba;
-  --mt5700-accent-light: #29a9e1;
+  --mt5700-accent-light: #0284c7;
+  --mt5700-accent-pale: rgba(8, 124, 186, 0.1);
   --mt5700-success: #0f9d63;
-  --mt5700-success-light: #34d399;
-  --mt5700-warning: #d98b06;
+  --mt5700-success-light: #10b981;
+  --mt5700-warning: #d97706;
   --mt5700-warning-light: #fbbf24;
-  --mt5700-danger: #c83d55;
-  --mt5700-danger-light: #e47988;
+  --mt5700-danger: #dc2626;
+  --mt5700-danger-light: #ef4444;
   --mt5700-info: #087cba;
-  --mt5700-info-light: #29a9e1;
-  /* 信号等级色 (绿→青→黄→橙→红 平滑映射) */
+  --mt5700-info-light: #0284c7;
+  /* 信号等级色 */
   --mt5700-sig-exc: #0f9d63;
   --mt5700-sig-good: #0e9dbd;
-  --mt5700-sig-fair: #d98b06;
+  --mt5700-sig-fair: #d97706;
   --mt5700-sig-poor: #dd6b1f;
-  --mt5700-sig-bad: #c83d55;
+  --mt5700-sig-bad: #dc2626;
   /* 字体 */
   --mt5700-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
   --mt5700-font-mono: "SF Mono", Monaco, "Cascadia Code", "Roboto Mono", Consolas, monospace;
@@ -1068,78 +1031,57 @@
   --mt5700-font-size-2xl: 22px;
   --mt5700-font-size-3xl: 28px;
 
-  /* 动画 —— 统一参考站点动效曲线 --motion-ease */
   --mt5700-transition-fast: 0.15s var(--mt5700-ease);
   --mt5700-transition-base: var(--mt5700-dur-control) var(--mt5700-ease);
   --mt5700-transition-slow: var(--mt5700-dur-panel) var(--mt5700-ease);
 }/* 暗色模式 */
 
   html.at-dark {
-    --mt5700-bg: rgba(13, 25, 41, 0.78);
-    --mt5700-card-bg: rgba(19, 35, 55, 0.88);
-    --mt5700-card-bg-hover: rgba(26, 53, 77, 0.94);
-    --mt5700-glass-bg: rgba(24, 43, 64, 0.68);
-    --mt5700-float-bg: rgba(22, 40, 60, 0.96);
-    --mt5700-text: #e0edf7;
-    --mt5700-text-secondary: #97b1c5;
-    --mt5700-text-muted: #6b87a0;
-    --mt5700-border: rgba(38, 61, 82, 0.95);
-    --mt5700-border-subtle: rgba(52, 80, 104, 0.85);
-    --mt5700-divider: rgba(224, 237, 247, 0.07);
-    --mt5700-sh-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.34);
-    --mt5700-sh-2: 0 2px 6px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.36);
-    --mt5700-sh-3: 0 4px 10px rgba(0, 0, 0, 0.32), 0 8px 26px rgba(0, 0, 0, 0.42), 0 16px 48px rgba(0, 0, 0, 0.28);
-    --mt5700-sh-float: 0 4px 12px rgba(0, 0, 0, 0.36), 0 12px 36px rgba(0, 0, 0, 0.46), 0 24px 64px rgba(0, 0, 0, 0.34);
-    --mt5700-sh-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
-    --mt5700-ring: 0 0 0 3px rgba(97, 201, 244, 0.26);
-                                
-    --mt5700-accent: #61c9f4;
-    --mt5700-accent-light: #8edbf9;
-    --mt5700-info: #61c9f4;
-    --mt5700-info-light: #8edbf9;
+    --mt5700-bg: #0f172a;
+    --mt5700-card-bg: #161e2e;
+    --mt5700-card-bg-hover: #1e293b;
+    --mt5700-glass-bg: #1a2335;
+    --mt5700-float-bg: #1a2335;
+    --mt5700-text: #f1f5f9;
+    --mt5700-text-secondary: #cbd5e1;
+    --mt5700-text-muted: #8fa3b8;
+    --mt5700-border: #2a364d;
+    --mt5700-border-subtle: #243045;
+    --mt5700-divider: rgba(148, 163, 184, 0.14);
+    --mt5700-sh-1: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --mt5700-sh-2: 0 2px 6px rgba(0, 0, 0, 0.34);
+    --mt5700-sh-3: 0 6px 16px rgba(0, 0, 0, 0.42);
+    --mt5700-sh-float: 0 12px 32px rgba(0, 0, 0, 0.52);
+    --mt5700-sh-inset: none;
+    --mt5700-ring: 0 0 0 3px rgba(56, 189, 248, 0.25);
+
+    --mt5700-accent: #38bdf8;
+    --mt5700-accent-light: #7dd3fc;
+    --mt5700-accent-pale: rgba(56, 189, 248, 0.14);
+    --mt5700-info: #38bdf8;
+    --mt5700-info-light: #7dd3fc;
     --mt5700-success: #34d399;
     --mt5700-warning: #fbbf24;
-    --mt5700-danger: #e47988;
+    --mt5700-danger: #f87171;
     --mt5700-sig-exc: #34d399;
     --mt5700-sig-good: #22d3ee;
     --mt5700-sig-fair: #fbbf24;
     --mt5700-sig-poor: #fb923c;
     --mt5700-sig-bad: #f87171;
   }/* ==========================================================================
-   L1 - 应用壳与环境背景层
+   L1 - 应用壳与页面容器
    ========================================================================== */
 .mt5700-app {
   position: relative;
   min-height: 100%;
-  padding: var(--mt5700-space-lg);
+  padding: var(--mt5700-space-md);
   font-family: var(--mt5700-font-sans);
   color: var(--mt5700-text);
   font-size: var(--mt5700-font-size-base);
   line-height: 1.6;
-}.mt5700-app::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(ellipse 60% 45% at 15% 8%, rgba(8, 124, 186, 0.1), transparent 62%),
-    radial-gradient(ellipse 50% 40% at 85% 12%, rgba(41, 169, 225, 0.08), transparent 60%),
-    radial-gradient(ellipse 55% 45% at 50% 100%, rgba(14, 157, 189, 0.07), transparent 65%),
-    var(--mt5700-bg);
-  backdrop-filter: blur(var(--mt5700-blur)) saturate(var(--mt5700-saturate));
-  -webkit-backdrop-filter: blur(var(--mt5700-blur)) saturate(var(--mt5700-saturate));
-}html.at-dark .mt5700-app::before {
-    background:
-      radial-gradient(ellipse 60% 45% at 15% 8%, rgba(97, 201, 244, 0.13), transparent 62%),
-      radial-gradient(ellipse 50% 40% at 85% 12%, rgba(41, 169, 225, 0.1), transparent 60%),
-      radial-gradient(ellipse 55% 45% at 50% 100%, rgba(14, 157, 189, 0.1), transparent 65%),
-      var(--mt5700-bg);
-  }/*
+}/*
  * ---------- 页面容器 ----------
- * 自适应策略：默认铺满父容器可用宽度（width:100%），
- * 仅在超宽屏（>=1680px）才用 max-width 收口，避免读长文时行宽过大。
- * 早期实现固定 max-width:1400px，在 1920 视口下被外层主题的 1280px
- * 容器再约束，导致内容区只有 1248px、两侧各留白 336px。
+ * 默认铺满父容器可用宽度（width:100%），仅在超宽屏（>=1680px）收口到 1760px。
  */
 .mt5700-page {
   width: 100%;
@@ -1147,12 +1089,12 @@
   margin: 0 auto;
   min-width: 0;
   box-sizing: border-box;
-}/* 超宽屏才收口，且上限放宽到 1760px（约 4 列仪表 * 400px + 间距） */
+}/* 超宽屏收口 */
 @media (min-width: 1680px) {.mt5700-page {
     max-width: 1760px;
     margin: 0 auto;
   }
-}/* 页面主体：纵向弹性布局，统一卡片间距（修复卡片贴叠问题） */
+}/* 页面主体：纵向弹性布局，统一卡片间距 */
 .mt5700-page-body {
   display: flex;
   flex-direction: column;
@@ -1160,26 +1102,20 @@
   min-width: 0;
   width: 100%;
 }/* ==========================================================================
-   L2 - 主容器卡片 (玻璃拟态 + 多层阴影)
+   L2 - 主容器卡片
    ========================================================================== */
 .mt5700-card {
   position: relative;
-  /* 与 .mt-card 统一卡片内边距，保证两类卡片同排时内容基线一致 */
-  padding: 20px;
+  padding: 18px 20px;
   background: var(--mt5700-card-bg);
-  backdrop-filter: var(--mt5700-glass);
-  -webkit-backdrop-filter: var(--mt5700-glass);
   border: 1px solid var(--mt5700-border);
   border-radius: var(--mt5700-radius-lg);
-  box-shadow: var(--mt5700-sh-2), var(--mt5700-sh-inset);
+  box-shadow: var(--mt5700-sh-2);
   overflow: hidden;
-  transition: box-shadow var(--mt5700-transition-base), transform var(--mt5700-transition-base), background var(--mt5700-transition-base);
+  transition: box-shadow var(--mt5700-transition-base), border-color var(--mt5700-transition-base);
 }.mt5700-card:hover {
-  background: var(--mt5700-card-bg-hover);
-  box-shadow: var(--mt5700-sh-3), var(--mt5700-sh-inset);
+  border-color: var(--mt5700-accent-light);
 }.mt5700-card-header {
-  /* 头部度量统一为 .mt-card-head 规范：
-     自身无 padding / 无分隔线，标题行与相邻 .mt-card 卡片严格对齐 */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1203,22 +1139,20 @@
     grid-template-columns: 1fr;
   }
 }/* ==========================================================================
-   L3 - 浮动数据卡片 (悬浮微位移 + 微光)
+   L3 - 数据指标卡片
    ========================================================================== */
 .mt5700-metric {
   position: relative;
   background: var(--mt5700-glass-bg);
-  backdrop-filter: var(--mt5700-glass);
-  -webkit-backdrop-filter: var(--mt5700-glass);
-  border: 1px solid var(--mt5700-border);
+  border: 1px solid var(--mt5700-border-subtle);
   border-radius: var(--mt5700-radius-md);
-  box-shadow: var(--mt5700-sh-1), var(--mt5700-sh-inset);
+  box-shadow: var(--mt5700-sh-1);
   padding: var(--mt5700-space-md);
   text-align: center;
-  transition: transform var(--mt5700-transition-base), box-shadow var(--mt5700-transition-base);
+  transition: border-color var(--mt5700-transition-base), box-shadow var(--mt5700-transition-base);
 }.mt5700-metric:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--mt5700-sh-2), var(--mt5700-sh-inset);
+  border-color: var(--mt5700-accent-light);
+  box-shadow: var(--mt5700-sh-2);
 }.mt5700-metric-label {
   font-size: var(--mt5700-font-size-xs);
   color: var(--mt5700-text-muted);
@@ -1660,9 +1594,7 @@
 .mt5700-modal-mask {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(15, 23, 42, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1670,16 +1602,14 @@
   padding: var(--mt5700-space-md);
 }.mt5700-modal {
   background: var(--mt5700-float-bg);
-  backdrop-filter: var(--mt5700-glass);
-  -webkit-backdrop-filter: var(--mt5700-glass);
   border: 1px solid var(--mt5700-border);
-  border-radius: var(--mt5700-radius-xl);
+  border-radius: var(--mt5700-radius-lg);
   box-shadow: var(--mt5700-sh-float);
   width: 100%;
   max-width: 480px;
   max-height: 85vh;
   overflow-y: auto;
-  animation: mt5700-modal-in 0.2s ease;
+  animation: mt5700-modal-in 0.18s ease;
 }@keyframes mt5700-modal-in {from { opacity: 0; transform: scale(0.95) translateY(10px); }to { opacity: 1; transform: scale(1) translateY(0); }
 }.mt5700-modal-title {
   font-size: 15px;
@@ -1738,10 +1668,8 @@
   align-items: center;
   gap: var(--mt5700-space-md);
   flex-wrap: wrap;
-  padding: var(--mt5700-space-md) var(--mt5700-space-lg);
+  padding: 12px 18px;
   background: var(--mt5700-float-bg);
-  backdrop-filter: var(--mt5700-glass);
-  -webkit-backdrop-filter: var(--mt5700-glass);
   border: 1px solid var(--mt5700-border);
   border-radius: var(--mt5700-radius-lg);
   box-shadow: var(--mt5700-sh-float);
@@ -1843,10 +1771,8 @@
   border-radius: var(--mt5700-radius-md);
   border: 1px solid var(--mt5700-border);
   background: var(--mt5700-glass-bg);
-  backdrop-filter: var(--mt5700-glass);
-  -webkit-backdrop-filter: var(--mt5700-glass);
-  box-shadow: var(--mt5700-sh-1), var(--mt5700-sh-inset);
-  animation: mt5700-banner-in 0.3s ease;
+  box-shadow: var(--mt5700-sh-1);
+  animation: mt5700-banner-in 0.2s ease;
 }@keyframes mt5700-banner-in {from { opacity: 0; transform: translateY(-4px); }to { opacity: 1; transform: translateY(0); }
 }.mt5700-banner-icon {
   flex: 0 0 30px;
@@ -2059,33 +1985,31 @@
     font-size: 11px;
     line-height: 1.3;
   }
-}/* ===================== 运行日志页 (Soft Anime Design System) ===================== */
+}/* ===================== 运行日志页 (Modern Console) ===================== */
 
-/* 1. 顶部 Tab 导航药丸胶囊 */
+/* 1. 顶部 Tab 导航胶囊 */
 .mt5700-logtabs {
   display: inline-flex !important;
   align-items: center;
-  gap: 6px;
-  margin: 0 0 16px !important;
-  padding: 5px !important;
-  background: rgba(255, 255, 255, 0.72) !important;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(139, 92, 246, 0.18) !important;
-  border-radius: 14px !important;
-  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.05), inset 0 1px 2px rgba(255, 255, 255, 0.9) !important;
+  gap: 4px;
+  margin: 0 0 14px !important;
+  padding: 4px !important;
+  background: var(--mt5700-card-bg, #ffffff) !important;
+  border: 1px solid var(--mt5700-border, #cbd5e1) !important;
+  border-radius: 8px !important;
+  box-shadow: var(--mt5700-sh-1) !important;
   max-width: 100%;
 }.at-dark .mt5700-logtabs {
-  background: rgba(22, 27, 46, 0.72) !important;
-  border-color: rgba(139, 92, 246, 0.25) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.05) !important;
+  background: #161e2e !important;
+  border-color: #2a364d !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
 }.mt5700-logtab {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
   gap: 6px;
   min-width: 96px;
-  padding: 8px 18px !important;
+  padding: 7px 16px !important;
   margin: 0 !important;
   font-size: 13px !important;
   font-weight: 500 !important;
@@ -2093,25 +2017,24 @@
   color: var(--mt5700-text-secondary, #475569) !important;
   background: transparent !important;
   border: 1px solid transparent !important;
-  border-radius: 10px !important;
+  border-radius: 6px !important;
   box-shadow: none !important;
   text-shadow: none !important;
   text-decoration: none !important;
   cursor: pointer;
   user-select: none;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.15s ease, color 0.15s ease;
 }.at-dark .mt5700-logtab {
   color: var(--mt5700-text-secondary, #94a3b8) !important;
 }.mt5700-logtab:hover {
-  color: var(--mt5700-accent, #8b5cf6) !important;
-  background: rgba(139, 92, 246, 0.08) !important;
+  color: var(--mt5700-accent, #087cba) !important;
+  background: rgba(8, 124, 186, 0.08) !important;
 }.mt5700-logtab.active {
-  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
-  border-color: transparent !important;
+  background: #087cba !important;
+  border-color: #087cba !important;
   color: #ffffff !important;
   font-weight: 600 !important;
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
-  transform: translateY(-1px);
+  box-shadow: 0 1px 2px rgba(8, 124, 186, 0.25) !important;
 }.mt5700-logtab-icon {
   font-size: 14px;
   line-height: 1;
@@ -2127,33 +2050,33 @@
 }.mt5700-logselect select {
   height: 36px !important;
   line-height: 36px !important;
-  padding: 0 32px 0 14px !important;
+  padding: 0 32px 0 12px !important;
   font-size: 13px !important;
   font-weight: 500 !important;
-  color: #8b5cf6 !important;
-  background-color: rgba(139, 92, 246, 0.08) !important;
-  border: 1px solid rgba(139, 92, 246, 0.28) !important;
-  border-radius: 10px !important;
+  color: var(--mt5700-text, #0f172a) !important;
+  background-color: var(--mt5700-card-bg, #ffffff) !important;
+  border: 1px solid var(--mt5700-border, #cbd5e1) !important;
+  border-radius: 6px !important;
   cursor: pointer;
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.75L6 8.25L9.5 4.75' fill='none' stroke='%238b5cf6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.75L6 8.25L9.5 4.75' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
   background-position: right 10px center !important;
   background-size: 12px 12px !important;
   box-shadow: none !important;
-  transition: all .2s ease;
+  transition: border-color .15s ease, background-color .15s ease;
 }.mt5700-logselect select:hover {
-  background-color: rgba(139, 92, 246, 0.15) !important;
-  border-color: rgba(139, 92, 246, 0.5) !important;
+  background-color: var(--mt5700-card-bg-hover, #f8fafc) !important;
+  border-color: var(--mt5700-accent, #087cba) !important;
 }.mt5700-logselect select:focus {
   outline: none !important;
-  border-color: #8b5cf6 !important;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2) !important;
+  border-color: var(--mt5700-accent, #087cba) !important;
+  box-shadow: 0 0 0 3px rgba(8, 124, 186, 0.18) !important;
 }.mt5700-logselect select option {
-  color: #1e1b4b;
+  color: #0f172a;
   background: #ffffff;
 }.at-dark .mt5700-logselect select option {
   color: #f1f5f9;
-  background: #1e2438;
+  background: #1e293b;
 }.mt5700-logsearch {
   flex: 1 1 240px;
   min-width: 170px;
@@ -2163,28 +2086,28 @@
   height: 36px !important;
   padding: 0 14px 0 34px !important;
   font-size: 13px !important;
-  border-radius: 10px !important;
-  border: 1px solid rgba(139, 92, 246, 0.22) !important;
-  background: rgba(255, 255, 255, 0.65) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  border-radius: 6px !important;
+  border: 1px solid var(--mt5700-border, #cbd5e1) !important;
+  background-color: var(--mt5700-card-bg, #ffffff) !important;
   color: inherit !important;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.03) !important;
-  transition: all .2s ease;
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z' fill='%238b5cf6' fill-opacity='0.6'/%3E%3C/svg%3E") !important;
+  box-shadow: none !important;
+  transition: border-color .15s ease, box-shadow .15s ease;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z' fill='%2364748b' fill-opacity='0.75'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
   background-position: left 11px center !important;
   background-size: 14px 14px !important;
 }.at-dark .mt5700-logsearch input {
-  background-color: rgba(22, 27, 46, 0.65) !important;
-  border-color: rgba(139, 92, 246, 0.3) !important;
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
 }.mt5700-logsearch input:focus {
   outline: none !important;
-  border-color: #8b5cf6 !important;
-  background-color: rgba(255, 255, 255, 0.95) !important;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2) !important;
+  border-color: var(--mt5700-accent, #087cba) !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(8, 124, 186, 0.18) !important;
 }.at-dark .mt5700-logsearch input:focus {
-  background-color: rgba(28, 34, 58, 0.95) !important;
+  background-color: #161e2e !important;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22) !important;
 }.mt5700-logauto {
   display: inline-flex !important;
   align-items: center;
@@ -2193,21 +2116,22 @@
   font-weight: 500;
   padding: 0 12px;
   height: 36px;
-  border-radius: 10px;
-  background: rgba(139, 92, 246, 0.06);
-  border: 1px solid rgba(139, 92, 246, 0.18);
+  border-radius: 6px;
+  background: var(--mt5700-subtle-bg, #f1f5f9);
+  border: 1px solid var(--mt5700-border, #cbd5e1);
   color: var(--mt5700-text-secondary, #475569);
   cursor: pointer;
   user-select: none;
   white-space: nowrap;
-  transition: all .2s ease;
+  transition: border-color .15s ease, background-color .15s ease;
 }.at-dark .mt5700-logauto {
-  color: var(--mt5700-text-secondary, #94a3b8);
+  background: #1e293b;
+  border-color: #334155;
+  color: var(--mt5700-text-secondary, #cbd5e1);
 }.mt5700-logauto:hover {
-  background: rgba(139, 92, 246, 0.12);
-  border-color: rgba(139, 92, 246, 0.35);
+  border-color: var(--mt5700-accent, #087cba);
 }.mt5700-logauto input[type="checkbox"] {
-  accent-color: #8b5cf6 !important;
+  accent-color: #087cba !important;
   width: 15px;
   height: 15px;
   cursor: pointer;
@@ -2219,77 +2143,81 @@
   justify-content: center;
   gap: 5px;
   height: 36px;
-  padding: 0 16px;
+  padding: 0 14px;
   font-size: 13px;
   font-weight: 500;
   line-height: 1;
-  border-radius: 10px !important;
+  border-radius: 6px !important;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
   text-decoration: none !important;
-  transition: all .2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 }.mt5700-logbtn-primary {
   color: #ffffff !important;
-  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.28) !important;
+  background: #087cba !important;
+  border: 1px solid #087cba !important;
+  box-shadow: var(--mt5700-sh-1) !important;
 }.mt5700-logbtn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.38) !important;
-  filter: brightness(1.05);
-}.mt5700-logbtn-primary:active {
-  transform: translateY(0);
+  background: #0369a1 !important;
+  border-color: #0369a1 !important;
 }.mt5700-logbtn-accent {
-  color: #0284c7 !important;
-  background: rgba(14, 165, 233, 0.08) !important;
-  border: 1px solid rgba(14, 165, 233, 0.35) !important;
-  backdrop-filter: blur(10px);
+  color: #087cba !important;
+  background: rgba(8, 124, 186, 0.08) !important;
+  border: 1px solid rgba(8, 124, 186, 0.35) !important;
 }.at-dark .mt5700-logbtn-accent {
   color: #38bdf8 !important;
-  background: rgba(14, 165, 233, 0.15) !important;
+  background: rgba(56, 189, 248, 0.14) !important;
   border-color: rgba(56, 189, 248, 0.35) !important;
 }.mt5700-logbtn-accent:hover {
-  background: rgba(14, 165, 233, 0.18) !important;
-  border-color: rgba(14, 165, 233, 0.55) !important;
-  transform: translateY(-1px);
+  background: rgba(8, 124, 186, 0.15) !important;
+  border-color: rgba(8, 124, 186, 0.55) !important;
 }.mt5700-logbtn-danger {
-  color: #ef4444 !important;
-  background: rgba(239, 68, 68, 0.08) !important;
-  border: 1px solid rgba(239, 68, 68, 0.3) !important;
+  color: #dc2626 !important;
+  background: rgba(220, 38, 38, 0.08) !important;
+  border: 1px solid rgba(220, 38, 38, 0.3) !important;
 }.mt5700-logbtn-danger:hover {
   color: #ffffff !important;
-  background: #ef4444 !important;
-  border-color: #ef4444 !important;
-  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35) !important;
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
 }/* 3. 日志面板卡片 */
 .mt5700-logpanel {
-  background: rgba(255, 255, 255, 0.75) !important;
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(139, 92, 246, 0.16) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 8px 30px rgba(139, 92, 246, 0.05), inset 0 1px 2px rgba(255, 255, 255, 0.9) !important;
+  background: var(--mt5700-card-bg, #ffffff) !important;
+  border: 1px solid var(--mt5700-border, #cbd5e1) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--mt5700-sh-2) !important;
   overflow: hidden;
 }.at-dark .mt5700-logpanel {
-  background: rgba(22, 27, 46, 0.78) !important;
-  border-color: rgba(139, 92, 246, 0.25) !important;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.05) !important;
+  background: #161e2e !important;
+  border-color: #2a364d !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }.mt5700-logpanel-hint {
   padding: 10px 16px;
   font-size: 12px;
   line-height: 1.6;
   color: var(--mt5700-text-secondary, #475569);
-  background: rgba(139, 92, 246, 0.04) !important;
-  border-bottom: 1px solid rgba(139, 92, 246, 0.1) !important;
+  background: var(--mt5700-subtle-bg, #f8fafc) !important;
+  border-bottom: 1px solid var(--mt5700-divider, #e2e8f0) !important;
   display: flex;
   align-items: center;
   gap: 8px;
 }.at-dark .mt5700-logpanel-hint {
-  color: var(--mt5700-text-secondary, #94a3b8);
+  background: #1a2335 !important;
+  border-bottom-color: rgba(148, 163, 184, 0.14) !important;
+  color: var(--mt5700-text-secondary, #cbd5e1);
 }.mt5700-logpanel-hint::before {
-  content: "💡";
-  font-size: 14px;
+  content: "i";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--mt5700-accent-pale, rgba(8, 124, 186, 0.12));
+  color: var(--mt5700-accent, #087cba);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--mt5700-font-mono);
   flex: 0 0 auto;
 }.mt5700-loglist {
   max-height: 62vh;
@@ -2299,22 +2227,22 @@
   font-size: 12.5px;
   line-height: 1.65;
   scroll-behavior: smooth;
-}/* 优雅滚动条 */
+}/* 滚动条 */
 .mt5700-loglist::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }.mt5700-loglist::-webkit-scrollbar-thumb {
-  background: rgba(139, 92, 246, 0.22);
+  background: rgba(100, 116, 139, 0.3);
   border-radius: 999px;
 }.mt5700-loglist::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 92, 246, 0.45);
+  background: rgba(100, 116, 139, 0.5);
 }.mt5700-logfooter {
   padding: 8px 16px;
   font-size: 12px;
   font-weight: 500;
   color: var(--mt5700-text-muted, #64748b);
-  border-top: 1px solid rgba(139, 92, 246, 0.1) !important;
-  background: rgba(139, 92, 246, 0.03) !important;
+  border-top: 1px solid var(--mt5700-divider, #e2e8f0) !important;
+  background: var(--mt5700-subtle-bg, #f8fafc) !important;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2329,15 +2257,15 @@
   justify-content: center;
   padding: 2px 8px;
   font-size: 11px;
-  border-radius: 6px;
-  border: 1px solid rgba(139, 92, 246, 0.2);
-  background: rgba(139, 92, 246, 0.06);
-  color: #8b5cf6;
+  border-radius: 5px;
+  border: 1px solid rgba(8, 124, 186, 0.25);
+  background: rgba(8, 124, 186, 0.08);
+  color: #087cba;
   cursor: pointer;
-  transition: all .15s ease;
+  transition: background-color .15s ease, border-color .15s ease;
 }.mt5700-logscroll-btn:hover {
-  background: rgba(139, 92, 246, 0.14);
-  border-color: rgba(139, 92, 246, 0.4);
+  background: rgba(8, 124, 186, 0.16);
+  border-color: rgba(8, 124, 186, 0.45);
 }.mt5700-logactions {
   padding: 10px 16px 14px;
 }/* 4. 单行日志与徽章 */
@@ -2346,13 +2274,13 @@
   align-items: baseline;
   gap: 8px;
   padding: 6px 14px 6px 12px;
-  border-left: 3.5px solid transparent;
-  border-bottom: 1px solid rgba(139, 92, 246, 0.06);
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--mt5700-divider, #e2e8f0);
   white-space: pre-wrap;
   word-break: break-word;
-  transition: background .15s ease;
-}.mt5700-logrow:last-child { border-bottom: none; }.mt5700-logrow:nth-child(even) { background: rgba(139, 92, 246, 0.02); }.mt5700-logrow:hover { background: rgba(139, 92, 246, 0.08); }/* 状态色条与行背景微强调 */
-.mt5700-logrow-info { border-left-color: #0284c7; }.mt5700-logrow-warn { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.05); }.mt5700-logrow-err { border-left-color: #ef4444; background: rgba(239, 68, 68, 0.07); }.mt5700-logrow-dbg { border-left-color: #8b5cf6; }.mt5700-logtime {
+  transition: background-color .12s ease;
+}.mt5700-logrow:last-child { border-bottom: none; }.mt5700-logrow:nth-child(even) { background: rgba(148, 163, 184, 0.04); }.mt5700-logrow:hover { background: rgba(8, 124, 186, 0.06); }/* 状态色条与行背景微强调 */
+.mt5700-logrow-info { border-left-color: #0284c7; }.mt5700-logrow-warn { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.05); }.mt5700-logrow-err { border-left-color: #dc2626; background: rgba(220, 38, 38, 0.06); }.mt5700-logrow-dbg { border-left-color: #64748b; }.mt5700-logtime {
   flex: 0 0 auto;
   color: var(--mt5700-text-muted, #64748b);
   font-size: 11.5px;
@@ -2368,7 +2296,7 @@
   font-size: 10.5px;
   font-weight: 600;
   padding: 1px 6px;
-  border-radius: 6px;
+  border-radius: 4px;
   border: 1px solid transparent;
   line-height: 1.4;
 }.mt5700-logrow-info .mt5700-loglv {
@@ -2380,13 +2308,13 @@
   border-color: rgba(245, 158, 11, 0.4);
   background: rgba(245, 158, 11, 0.12);
 }.mt5700-logrow-err  .mt5700-loglv {
-  color: #ef4444;
-  border-color: rgba(239, 68, 68, 0.4);
-  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.4);
+  background: rgba(220, 38, 38, 0.12);
 }.mt5700-logrow-dbg  .mt5700-loglv {
-  color: #8b5cf6;
-  border-color: rgba(139, 92, 246, 0.35);
-  background: rgba(139, 92, 246, 0.12);
+  color: #475569;
+  border-color: rgba(100, 116, 139, 0.35);
+  background: rgba(100, 116, 139, 0.12);
 }/* 方向徽章 */
 .mt5700-logdir {
   flex: 0 0 auto;
@@ -2395,7 +2323,7 @@
   font-size: 10px;
   font-weight: 600;
   padding: 1px 5px;
-  border-radius: 6px;
+  border-radius: 4px;
   border: 1px solid transparent;
   line-height: 1.4;
 }.mt5700-logdir-tx {
@@ -2413,23 +2341,21 @@
 }.mt5700-logmsg {
   flex: 1 1 auto;
 }.mt5700-logpurpose {
-  opacity: 0.72;
+  opacity: 0.78;
   font-size: 11.5px;
   color: var(--mt5700-text-secondary, #475569);
 }.at-dark .mt5700-logpurpose {
-  color: var(--mt5700-text-secondary, #94a3b8);
+  color: var(--mt5700-text-secondary, #cbd5e1);
 }.mt5700-logsrc {
   flex: 0 0 auto;
   font-size: 10.5px;
-  opacity: 0.6;
-  border: 1px solid rgba(139, 92, 246, 0.25);
-  border-radius: 6px;
+  opacity: 0.85;
+  border: 1px solid rgba(8, 124, 186, 0.25);
+  border-radius: 4px;
   padding: 0 6px;
-  background: rgba(139, 92, 246, 0.05);
-  color: #8b5cf6;
-}/* 插件日志文件来源徽章：与 syslog 徽章同一套形制，只换色相 ——
-   两路都是「非内存实时」的历史，但出处不同（一个是系统日志，一个是插件自己的文件），
-   颜色一致会让人以为它们是同一路，进而误判这行有没有毫秒与类别。 */
+  background: rgba(8, 124, 186, 0.06);
+  color: #087cba;
+}/* 插件日志文件来源徽章：与 syslog 徽章同一套形制，用青绿色区分出处 */
 .mt5700-logsrc-file {
   border-color: rgba(13, 148, 136, 0.35);
   background: rgba(13, 148, 136, 0.08);
@@ -2439,24 +2365,20 @@
   background: rgba(45, 212, 191, 0.12);
   color: #2dd4bf;
 }/* ---------- 日志级别 / 方向 / 来源徽章的暗色提亮 ----------
-   与下方 21 条 logcat 分类徽章（.at-dark .mt5700-logcat-*）同一套口径：
-   暗底 rgba(22,27,46) 上若沿用亮色模式的 500~600 级字色（#0284c7 等），
-   10~11px 小字对比度不足 3:1，夜间基本看不清。这里统一提到 300~400 级。
-   漏写的根因：logpurpose / logsrc-file 都有 at-dark 变体，唯独这组没有，
-   测试也没覆盖，故长期存活。global-css-test.js 已补断言防回归。 */
+   暗底上统一提到高对比亮色（global-css-test.js 逐条校验防回归）。 */
 .at-dark .mt5700-logrow-info .mt5700-loglv { color: #38bdf8; border-color: rgba(56,189,248,0.4); background: rgba(56,189,248,0.14); }
 .at-dark .mt5700-logrow-warn .mt5700-loglv { color: #fbbf24; border-color: rgba(251,191,36,0.4); background: rgba(251,191,36,0.14); }
 .at-dark .mt5700-logrow-err  .mt5700-loglv { color: #f87171; border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.14); }
-.at-dark .mt5700-logrow-dbg  .mt5700-loglv { color: #a78bfa; border-color: rgba(167,139,250,0.4); background: rgba(167,139,250,0.14); }
+.at-dark .mt5700-logrow-dbg  .mt5700-loglv { color: #94a3b8; border-color: rgba(148,163,184,0.4); background: rgba(148,163,184,0.14); }
 .at-dark .mt5700-logdir-tx  { color: #38bdf8; border-color: rgba(56,189,248,0.4); background: rgba(56,189,248,0.12); }
 .at-dark .mt5700-logdir-rx  { color: #34d399; border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.12); }
 .at-dark .mt5700-logdir-req { color: #94a3b8; border-color: rgba(148,163,184,0.4); background: rgba(148,163,184,0.12); }
-.at-dark .mt5700-logsrc { color: #a78bfa; border-color: rgba(167,139,250,0.4); background: rgba(167,139,250,0.1); }
-.at-dark .mt5700-logscroll-btn { color: #a78bfa; }
-.at-dark .mt5700-logtab:hover { color: #a78bfa !important; }
+.at-dark .mt5700-logsrc { color: #38bdf8; border-color: rgba(56,189,248,0.4); background: rgba(56,189,248,0.12); }
+.at-dark .mt5700-logscroll-btn { color: #38bdf8; }
+.at-dark .mt5700-logtab:hover { color: #38bdf8 !important; }
 .at-dark .mt5700-logbtn-danger { color: #f87171; }
-.at-dark .mt5700-logexpand { color: #a78bfa; }/* 空状态 */
-.mt5700-logempty { padding: 46px 20px; text-align: center; }.mt5700-logempty-title { font-size: 14px; font-weight: 600; color: var(--mt5700-text, #1e1b4b); margin-bottom: 8px; }.at-dark .mt5700-logempty-title { color: var(--mt5700-text, #f1f5f9); }.mt5700-logempty-desc { font-size: 12.5px; line-height: 1.75; color: var(--mt5700-text-muted, #64748b); max-width: 520px; margin: 0 auto; }/* 搜索高亮 */
+.at-dark .mt5700-logexpand { color: #38bdf8; }/* 空状态 */
+.mt5700-logempty { padding: 46px 20px; text-align: center; }.mt5700-logempty-title { font-size: 14px; font-weight: 600; color: var(--mt5700-text, #0f172a); margin-bottom: 8px; }.at-dark .mt5700-logempty-title { color: var(--mt5700-text, #f1f5f9); }.mt5700-logempty-desc { font-size: 12.5px; line-height: 1.75; color: var(--mt5700-text-muted, #64748b); max-width: 520px; margin: 0 auto; }/* 搜索高亮 */
 .mt5700-loglist mark {
   background: rgba(254, 240, 138, 0.5);
   color: #854d0e;
@@ -2523,128 +2445,86 @@
     padding-right: 28px;              
   }
 }/* ==========================================================================
-   白色毛玻璃 Hero 卡片与动态 SVG 动画系统 (Dynamic Frosted Hero System)
+   页面标题栏与加载旋转动效 (Modern Console Header & Spinner)
    ========================================================================== */
 
 .mt5700-hero-card {
   position: relative;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(240, 248, 255, 0.76) 100%);
-  backdrop-filter: blur(28px) saturate(200%);
-  -webkit-backdrop-filter: blur(28px) saturate(200%);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  border-radius: var(--mt5700-radius-xl);
-  box-shadow: 0 10px 30px rgba(18, 48, 86, 0.07), inset 0 1px 2px rgba(255, 255, 255, 0.95);
-  padding: 18px 24px;
-  overflow: hidden;
-  margin-bottom: var(--mt5700-space-md);
+  background: var(--mt5700-card-bg);
+  border: 1px solid var(--mt5700-border);
+  border-left: 3px solid var(--mt5700-accent);
+  border-radius: var(--mt5700-radius-lg);
+  box-shadow: var(--mt5700-sh-1);
+  padding: 12px 18px;
+  overflow: visible;
+  margin-bottom: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  transition: all var(--mt5700-transition-slow);
-}.mt5700-hero-card::before {
-  content: "";
-  position: absolute;
-  top: -50px;
-  right: 120px;
-  width: 220px;
-  height: 220px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(41, 169, 225, 0.15) 0%, rgba(8, 124, 186, 0) 70%);
-  pointer-events: none;
-  z-index: 0;
-  animation: mt-float-slow 8s ease-in-out infinite alternate;
-}.mt5700-hero-card:hover {
-  box-shadow: 0 14px 40px rgba(18, 48, 86, 0.1), inset 0 1px 2px rgba(255, 255, 255, 1);
-  transform: translateY(-2px);
+  gap: 16px;
 }.mt5700-hero-content {
-  flex: 1 1 420px;
+  flex: 1 1 auto;
   min-width: 0;
   position: relative;
-  z-index: 1;
 }.mt5700-hero-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 10px;
+  padding: 2px 10px;
   border-radius: 9999px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
-  color: #087cba;
-  background: rgba(41, 169, 225, 0.12);
-  border: 1px solid rgba(41, 169, 225, 0.25);
-  margin-bottom: 8px;
-  backdrop-filter: blur(8px);
+  color: var(--mt5700-accent);
+  background: var(--mt5700-accent-pale);
+  border: 1px solid rgba(8, 124, 186, 0.24);
+  margin-bottom: 5px;
 }.mt5700-hero-title {
-  font-size: 21px;
-  font-weight: 800;
+  font-size: 19px;
+  font-weight: 700;
   color: var(--mt5700-text);
   letter-spacing: -0.02em;
-  margin: 0 0 5px 0;
-  line-height: 1.25;
+  margin: 0 0 3px 0;
+  line-height: 1.3;
 }.mt5700-hero-desc {
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--mt5700-text-secondary);
-  line-height: 1.55;
+  line-height: 1.5;
   margin: 0;
-  max-width: 640px;
-}.mt5700-hero-art {
-  flex: 0 0 auto !important;
-  width: auto !important;
-  max-width: none !important;
-  height: auto !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-end !important;
-  gap: 14px !important;
-  position: relative !important;
-  z-index: 2 !important;
-  overflow: visible !important;
-}/* ---------- 动态 SVG 关键帧动效库 ---------- */
-
-@keyframes mt-pulse-glow {0%, 100% {
-    transform: scale(1);
-    opacity: 0.9;
-    filter: drop-shadow(0 0 2px rgba(8, 124, 186, 0.4));
-  }50% {
-    transform: scale(1.08);
-    opacity: 1;
-    filter: drop-shadow(0 0 10px rgba(41, 169, 225, 0.8));
-  }
-}@keyframes mt-float-slow {0% { transform: translateY(0px) rotate(0deg); }50% { transform: translateY(-8px) rotate(1.5deg); }100% { transform: translateY(0px) rotate(0deg); }
-}@keyframes mt-data-stream {0% { stroke-dashoffset: 60; }100% { stroke-dashoffset: 0; }
-}@keyframes mt-spin-slow {0% { transform: rotate(0deg); }100% { transform: rotate(360deg); }
-}/* SVG 元素动画绑定类 */
-.mt-anim-pulse { animation: mt-pulse-glow 2.5s ease-in-out infinite; transform-origin: center; }.mt-anim-spin { animation: mt-spin-slow 12s linear infinite; transform-origin: center; }.mt-anim-stream {
-  stroke-dasharray: 8 4;
-  animation: mt-data-stream 2s linear infinite;
-}/* 暗黑模式下的毛玻璃 Hero */
-
-  html.at-dark .mt5700-hero-card {
-    background: linear-gradient(135deg, rgba(20, 38, 60, 0.82) 0%, rgba(14, 26, 42, 0.88) 100%);
-    border-color: rgba(97, 201, 244, 0.22);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.1);
-  }html.at-dark .mt5700-hero-card::before {
-    background: radial-gradient(circle, rgba(97, 201, 244, 0.15) 0%, rgba(8, 124, 186, 0) 70%);
-  }html.at-dark .mt5700-hero-badge {
-    color: #61c9f4;
-    background: rgba(97, 201, 244, 0.15);
-    border-color: rgba(97, 201, 244, 0.3);
-  }html.at-dark .mt5700-hero-badge-dot {
-    background: #61c9f4;
-    box-shadow: 0 0 8px #61c9f4;
-  }/* 响应式 (PC vs PE 移动端) 适配 */
-@media (max-width: 768px) {.mt5700-hero-content {
+  max-width: 720px;
+}/* ---------- 加载指示器动效 ---------- */
+@keyframes mt5700-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}.mt5700-spinner-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}.mt5700-spinner-svg {
+  display: block;
+  animation: mt5700-spin 0.85s linear infinite;
+  transform-origin: center;
+}@media (prefers-reduced-motion: reduce) {
+  .mt5700-spinner-svg { animation: none; }
+}/* 暗色模式下的页面标题栏 */
+html.at-dark .mt5700-hero-card {
+  background: var(--mt5700-card-bg);
+  border-color: var(--mt5700-border);
+  border-left-color: var(--mt5700-accent);
+}html.at-dark .mt5700-hero-badge {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.3);
+}html.at-dark .mt5700-hero-badge-dot {
+  background: #38bdf8;
+}@media (max-width: 768px) {
+  .mt5700-hero-card {
+    padding: 10px 14px;
+  }.mt5700-hero-content {
     flex: 1 1 auto;
-  }.mt5700-hero-art {
-    flex: 0 0 auto;
-    align-self: center;
-    width: 100%;
-    max-width: 210px;
-    height: 96px;
-    justify-content: center;
+  }.mt5700-hero-title {
+    font-size: 17px;
   }.mt5700-hero-desc {
-    font-size: 12.5px;
+    font-size: 12px;
   }
 }/* ---------- Argon 主题（2.4.x）兼容覆盖 ----------
    Argon 对全局 input[type=checkbox] / select 施加高优先级样式，会覆盖
@@ -2711,33 +2591,35 @@ select.mt5700-select {
   line-height: normal !important;
   text-indent: 0 !important;
 }/* ==========================================================================
-   Soft Anime Full Overhaul System v2.15.0 - Across All 12 LuCI Pages
+   Modern OpenWrt Console Unified System v3.0.0 - Across All 12 LuCI Pages
    ========================================================================== */
 
-/* 全局主色与设计系统强化 */
 :root {
-  --mt5700-accent: #8b5cf6 !important;
-  --mt5700-accent-light: #a78bfa !important;
-  --mt5700-accent-pale: #ede9fe !important;
-  --mt5700-cyan: #0ea5e9 !important;
-  --mt5700-pink: #ec4899 !important;
-  --mt5700-radius-sm: 10px !important;
-  --mt5700-radius-md: 14px !important;
-  --mt5700-radius-lg: 18px !important;
-  --mt5700-radius-xl: 24px !important;
-}/* 页面顶部 Hero 统一卡片 */
+  --mt5700-accent: #087cba !important;
+  --mt5700-accent-light: #0284c7 !important;
+  --mt5700-accent-pale: rgba(8, 124, 186, 0.1) !important;
+  --mt5700-cyan: #0284c7 !important;
+  --mt5700-radius-sm: 6px !important;
+  --mt5700-radius-md: 8px !important;
+  --mt5700-radius-lg: 10px !important;
+  --mt5700-radius-xl: 12px !important;
+}html.at-dark {
+  --mt5700-accent: #38bdf8 !important;
+  --mt5700-accent-light: #7dd3fc !important;
+  --mt5700-accent-pale: rgba(56, 189, 248, 0.14) !important;
+  --mt5700-cyan: #38bdf8 !important;
+}/* 页面顶部统一标题栏 */
 .mt5700-hero-card {
   background: var(--mt5700-card-bg) !important;
-  backdrop-filter: blur(24px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
-  border-radius: var(--mt5700-radius-xl) !important;
+  border-radius: var(--mt5700-radius-lg) !important;
   border: 1px solid var(--mt5700-border) !important;
-  box-shadow: 0 10px 30px rgba(124, 58, 237, 0.08) !important;
+  border-left: 3px solid var(--mt5700-accent) !important;
+  box-shadow: var(--mt5700-sh-1) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 24px 30px !important;
-  margin-bottom: 22px !important;
+  padding: 12px 18px !important;
+  margin-bottom: 14px !important;
   position: relative !important;
   overflow: visible !important;
 }.mt5700-hero-content {
@@ -2746,80 +2628,56 @@ select.mt5700-select {
 }.mt5700-hero-badge {
   display: inline-flex !important;
   align-items: center !important;
-  gap: 8px !important;
-  padding: 4px 14px !important;
+  gap: 6px !important;
+  padding: 2px 10px !important;
   border-radius: 9999px !important;
-  font-size: 12px !important;
+  font-size: 11px !important;
   font-weight: 600 !important;
-  background: rgba(139, 92, 246, 0.12) !important;
-  color: #7c3aed !important;
-  border: 1px solid rgba(139, 92, 246, 0.22) !important;
-  margin-bottom: 10px !important;
+  background: var(--mt5700-accent-pale) !important;
+  color: var(--mt5700-accent) !important;
+  border: 1px solid rgba(8, 124, 186, 0.24) !important;
+  margin-bottom: 5px !important;
 }.mt5700-hero-badge-dot {
-  width: 7px !important;
-  height: 7px !important;
+  width: 6px !important;
+  height: 6px !important;
   border-radius: 50% !important;
   background: #10b981 !important;
-  box-shadow: 0 0 8px #10b981 !important;
   animation: mt-beacon-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite !important;
 }.mt5700-hero-title {
-  font-size: 26px !important;
-  font-weight: 800 !important;
+  font-size: 19px !important;
+  font-weight: 700 !important;
   letter-spacing: -0.02em !important;
-  color: #1e1b4b !important;
-  margin: 0 0 6px !important;
+  color: var(--mt5700-text) !important;
+  margin: 0 0 3px !important;
 }.mt5700-hero-desc {
-  font-size: 13.5px !important;
-  color: #64748b !important;
+  font-size: 12.5px !important;
+  color: var(--mt5700-text-secondary) !important;
+  line-height: 1.45 !important;
   margin: 0 !important;
-}.mt5700-hero-art {
-  flex: 0 0 auto !important;
-  width: auto !important;
-  max-width: none !important;
-  height: auto !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-end !important;
-  gap: 16px !important;
-  overflow: visible !important;
-}/* 顶部专属动态矢量插画容器 */
-
-.mt-mascot-speech-wrap {
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-}.mt-mascot-avatar {
-  flex-shrink: 0 !important;
-  width: 90px !important;
-  height: 80px !important;
-  cursor: pointer !important;
-  filter: drop-shadow(0 6px 14px rgba(139, 92, 246, 0.18)) !important;
-  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
-}/* 通用卡片 Soft Anime 风格升级 */
+}/* 通用卡片 */
 .mt5700-card {
   background: var(--mt5700-card-bg) !important;
-  backdrop-filter: blur(20px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
   border: 1px solid var(--mt5700-border) !important;
-  border-radius: var(--mt5700-radius-xl) !important;
-  box-shadow: 0 10px 28px -4px rgba(124, 58, 237, 0.07), 0 4px 12px -2px rgba(14, 165, 233, 0.04) !important;
-  transition: box-shadow 0.28s ease, transform 0.2s ease !important;
-  margin-bottom: 20px !important;
+  border-radius: var(--mt5700-radius-lg) !important;
+  box-shadow: var(--mt5700-sh-2) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+  margin-bottom: 14px !important;
   overflow: hidden !important;
 }.mt5700-card:hover {
-  box-shadow: 0 16px 36px -4px rgba(124, 58, 237, 0.12) !important;
+  border-color: var(--mt5700-accent-light) !important;
 }.mt5700-card-header {
-  padding: 16px 24px !important;
-  border-bottom: 1px solid rgba(139, 92, 246, 0.08) !important;
+  padding: 0 !important;
+  margin-bottom: 14px !important;
+  border-bottom: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
   flex-wrap: wrap !important;
   gap: 12px !important;
 }.mt5700-card-title {
-  font-size: 15.5px !important;
+  font-size: 15px !important;
   font-weight: 700 !important;
-  color: #1e1b4b !important;
+  color: var(--mt5700-text) !important;
   margin: 0 !important;
   display: flex !important;
   align-items: center !important;
@@ -2827,314 +2685,250 @@ select.mt5700-select {
 }.mt5700-card-title::before {
   content: '' !important;
   display: inline-block !important;
-  width: 4px !important;
+  width: 3px !important;
   height: 15px !important;
-  border-radius: 4px !important;
-  background: linear-gradient(180deg, #a78bfa 0%, #8b5cf6 100%) !important;
+  border-radius: 2px !important;
+  background: var(--mt5700-accent) !important;
 }.mt5700-card-subtitle {
   font-size: 12.5px !important;
-  color: #64748b !important;
+  color: var(--mt5700-text-secondary) !important;
   margin: 0 !important;
-}/* 按钮全体系升级：紫蓝软彩渐变 + 弹润交互 */
+}/* 按钮体系：现代 OpenWrt 控制台 */
 .mt5700-btn, .cbi-button {
-  border-radius: var(--mt5700-radius-md) !important;
+  border-radius: var(--mt5700-radius-sm) !important;
   font-weight: 600 !important;
   font-size: 13px !important;
-  padding: 8px 18px !important;
+  padding: 7px 14px !important;
   cursor: pointer !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 6px !important;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
-  border: none !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+  border: 1px solid transparent !important;
   outline: none !important;
   box-sizing: border-box !important;
 }.mt5700-btn-primary, .cbi-button-action, .cbi-button-apply, .cbi-page-actions .cbi-button-apply {
-  background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%) !important;
+  background: #087cba !important;
+  border-color: #087cba !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3) !important;
+  box-shadow: var(--mt5700-sh-1) !important;
 }.mt5700-btn-primary:hover:not(:disabled), .cbi-button-action:hover:not(:disabled), .cbi-button-apply:hover:not(:disabled) {
-  transform: translateY(-2px) !important;
-  background: linear-gradient(135deg, #9061f9 0%, #7c3aed 100%) !important;
-  box-shadow: 0 7px 20px rgba(139, 92, 246, 0.45) !important;
+  background: #0369a1 !important;
+  border-color: #0369a1 !important;
 }.mt5700-btn-secondary, .cbi-button-neutral {
-  background: rgba(255, 255, 255, 0.88) !important;
-  border: 1.5px solid rgba(199, 210, 254, 0.8) !important;
-  color: #4338ca !important;
-  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.06) !important;
-}.mt5700-btn-secondary:hover:not(:disabled), .cbi-button-neutral:hover:not(:disabled) {
-  transform: translateY(-1.5px) !important;
   background: #ffffff !important;
-  border-color: #8b5cf6 !important;
-  color: #6366f1 !important;
-  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.16) !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #1e293b !important;
+  box-shadow: var(--mt5700-sh-1) !important;
+}.mt5700-btn-secondary:hover:not(:disabled), .cbi-button-neutral:hover:not(:disabled) {
+  background: #f8fafc !important;
+  border-color: #087cba !important;
+  color: #087cba !important;
 }.mt5700-btn-danger, .cbi-button-reset, .cbi-button-remove {
-  background: linear-gradient(135deg, #fb7185 0%, #f43f5e 100%) !important;
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 14px rgba(244, 63, 94, 0.28) !important;
+  box-shadow: var(--mt5700-sh-1) !important;
 }.mt5700-btn-danger:hover:not(:disabled), .cbi-button-reset:hover:not(:disabled), .cbi-button-remove:hover:not(:disabled) {
-  transform: translateY(-2px) !important;
-  box-shadow: 0 7px 20px rgba(244, 63, 94, 0.42) !important;
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
 }.mt5700-btn-ghost {
   background: transparent !important;
-  color: #6366f1 !important;
-  border: 1px dashed rgba(167, 139, 250, 0.5) !important;
+  color: #0369a1 !important;
+  border: 1px solid #cbd5e1 !important;
 }.mt5700-btn-ghost:hover:not(:disabled) {
-  background: rgba(237, 233, 254, 0.6) !important;
-  border-color: #8b5cf6 !important;
-}/* 输入框与下拉选择框 */
-.mt5700-input, .cbi-input-text {
-  background: rgba(255, 255, 255, 0.9) !important;
-  border: 1.5px solid rgba(199, 210, 254, 0.75) !important;
-  border-radius: var(--mt5700-radius-sm) !important;
-  color: #1e1b4b !important;
-  padding: 8px 14px !important;
-  font-size: 13.5px !important;
-  transition: all 0.2s ease !important;
-  box-sizing: border-box !important;
-}.mt5700-input:focus, .cbi-input-text:focus {
-  border-color: #8b5cf6 !important;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2) !important;
-  outline: none !important;
-  background: #ffffff !important;
-}.mt5700-select, select.cbi-input-select {
-  background: rgba(255, 255, 255, 0.9) !important;
-  border: 1.5px solid rgba(199, 210, 254, 0.75) !important;
-  border-radius: var(--mt5700-radius-sm) !important;
-  color: #1e1b4b !important;
-  padding: 8px 34px 8px 14px !important;
-  font-size: 13.5px !important;
-  transition: all 0.2s ease !important;
-  box-sizing: border-box !important;
-}.mt5700-select:focus, select.cbi-input-select:focus {
-  border-color: #8b5cf6 !important;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2) !important;
-  outline: none !important;
-}/* 二次元软萌空状态组件与加载指示器 */
+  background: rgba(8, 124, 186, 0.08) !important;
+  border-color: #087cba !important;
+}/* 空状态组件与加载指示器 */
 .mt5700-empty {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: 36px 20px !important;
-  gap: 12px !important;
+  padding: 32px 20px !important;
+  gap: 10px !important;
 }.mt5700-empty-text {
-  font-size: 13.5px !important;
-  color: #818cf8 !important;
-  font-weight: 600 !important;
+  font-size: 13px !important;
+  color: var(--mt5700-text-muted) !important;
+  font-weight: 500 !important;
 }.mt5700-loading {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: 32px 20px !important;
-  gap: 12px !important;
+  padding: 28px 20px !important;
+  gap: 10px !important;
 }.mt5700-loading-text {
   font-size: 13px !important;
-  color: #6366f1 !important;
-  font-weight: 600 !important;
-}/* 调试终端控制台毛玻璃升级 */
+  color: var(--mt5700-text-secondary) !important;
+  font-weight: 500 !important;
+}/* 调试终端控制台 */
 .mt5700-terminal {
   background: #0f172a !important;
   border-radius: var(--mt5700-radius-lg) !important;
-  border: 1px solid rgba(167, 139, 250, 0.35) !important;
-  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.45) !important;
+  border: 1px solid #334155 !important;
+  box-shadow: var(--mt5700-sh-3) !important;
   overflow: hidden !important;
 }.mt5700-terminal-header {
-  background: rgba(30, 41, 59, 0.95) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: #1e293b !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
 }.mt5700-terminal-prompt {
   color: #38bdf8 !important;
   font-weight: 600 !important;
-}/* 表格 Soft Anime 样式 */
+}/* 表格样式 */
 .mt5700-table {
   width: 100% !important;
-  border-collapse: separate !important;
-  border-spacing: 0 6px !important;
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
 }.mt5700-table th {
-  padding: 10px 14px !important;
+  padding: 9px 12px !important;
   font-size: 12px !important;
-  color: #64748b !important;
+  color: var(--mt5700-text-secondary) !important;
   font-weight: 600 !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.04em !important;
-  border: none !important;
-  background: transparent !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  border-bottom: 1px solid var(--mt5700-border) !important;
+  background: var(--mt5700-subtle-bg) !important;
 }.mt5700-table tr {
-  background: rgba(255, 255, 255, 0.75) !important;
-  transition: all 0.2s ease !important;
+  background: var(--mt5700-card-bg) !important;
+  border-bottom: 1px solid var(--mt5700-divider) !important;
+  transition: background-color 0.12s ease !important;
 }.mt5700-table tr:hover {
-  background: rgba(255, 255, 255, 0.95) !important;
-  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.08) !important;
+  background: var(--mt5700-card-bg-hover) !important;
 }.mt5700-table td {
-  padding: 12px 14px !important;
+  padding: 10px 12px !important;
   font-size: 13px !important;
-  color: #1e1b4b !important;
+  color: var(--mt5700-text) !important;
   border: none !important;
-}.mt5700-table td:first-child {
-  border-top-left-radius: var(--mt5700-radius-sm) !important;
-  border-bottom-left-radius: var(--mt5700-radius-sm) !important;
-}.mt5700-table td:last-child {
-  border-top-right-radius: var(--mt5700-radius-sm) !important;
-  border-bottom-right-radius: var(--mt5700-radius-sm) !important;
-}/* 状态标签徽章 Soft Anime 风格 */
+}/* 状态标签徽章 */
 .mt5700-badge {
   display: inline-flex !important;
   align-items: center !important;
-  padding: 3px 10px !important;
+  padding: 2px 9px !important;
   border-radius: 9999px !important;
   font-size: 11.5px !important;
   font-weight: 600 !important;
   line-height: 1.4 !important;
 }.mt5700-badge-success {
-  background: rgba(16, 185, 129, 0.15) !important;
+  background: rgba(16, 185, 129, 0.14) !important;
   color: #059669 !important;
   border: 1px solid rgba(16, 185, 129, 0.3) !important;
 }.mt5700-badge-info {
-  background: rgba(14, 165, 233, 0.15) !important;
-  color: #0284c7 !important;
-  border: 1px solid rgba(14, 165, 233, 0.3) !important;
+  background: rgba(8, 124, 186, 0.12) !important;
+  color: #087cba !important;
+  border: 1px solid rgba(8, 124, 186, 0.28) !important;
 }.mt5700-badge-warning {
-  background: rgba(245, 158, 11, 0.15) !important;
-  color: #d97706 !important;
-  border: 1px solid rgba(245, 158, 11, 0.3) !important;
+  background: rgba(245, 158, 11, 0.14) !important;
+  color: #b45309 !important;
+  border: 1px solid rgba(245, 158, 11, 0.32) !important;
 }.mt5700-badge-danger {
-  background: rgba(244, 63, 94, 0.15) !important;
-  color: #e11d48 !important;
-  border: 1px solid rgba(244, 63, 94, 0.3) !important;
+  background: rgba(220, 38, 38, 0.14) !important;
+  color: #dc2626 !important;
+  border: 1px solid rgba(220, 38, 38, 0.3) !important;
 }/* 暗色模式全面适配 (Dark Mode) */
-.at-dark, .at-dark {
-  --mt5700-card-bg: rgba(30, 41, 59, 0.85) !important;
-  --mt5700-border: rgba(148, 163, 184, 0.18) !important;
+.at-dark {
+  --mt5700-card-bg: #161e2e !important;
+  --mt5700-border: #2a364d !important;
   --mt5700-text: #f1f5f9 !important;
-  --mt5700-text-secondary: #94a3b8 !important;
-  --mt5700-text-muted: #64748b !important;
+  --mt5700-text-secondary: #cbd5e1 !important;
+  --mt5700-text-muted: #8fa3b8 !important;
 }.at-dark .mt5700-hero-title, .at-dark .mt5700-card-title {
   color: #f8fafc !important;
 }.at-dark .mt5700-hero-desc, .at-dark .mt5700-card-subtitle {
   color: #94a3b8 !important;
 }.at-dark .mt5700-input, .at-dark .cbi-input-text, .at-dark .mt5700-select, .at-dark select.cbi-input-select {
-  background: rgba(15, 23, 42, 0.85) !important;
-  border-color: rgba(148, 163, 184, 0.28) !important;
+  background: #0f172a !important;
+  border-color: #334155 !important;
   color: #f1f5f9 !important;
 }.at-dark .mt5700-btn-secondary, .at-dark .cbi-button-neutral {
-  background: rgba(30, 41, 59, 0.85) !important;
-  border-color: rgba(148, 163, 184, 0.3) !important;
-  color: #c4b5fd !important;
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}.at-dark .mt5700-btn-ghost {
+  color: #7dd3fc !important;
+  border-color: #334155 !important;
+}.at-dark .mt5700-btn-ghost:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.12) !important;
+  border-color: #38bdf8 !important;
+}.at-dark .mt5700-table th {
+  background: #1a2335 !important;
+  color: #94a3b8 !important;
 }.at-dark .mt5700-table tr {
-  background: rgba(30, 41, 59, 0.6) !important;
+  background: #161e2e !important;
 }.at-dark .mt5700-table tr:hover {
-  background: rgba(30, 41, 59, 0.95) !important;
+  background: #1e293b !important;
 }.at-dark .mt5700-table td {
   color: #f1f5f9 !important;
-}/* 响应式断点深度适配 (Mobile Viewport <= 768px) */
+}.at-dark .mt5700-badge-info {
+  background: rgba(56, 189, 248, 0.16) !important;
+  color: #38bdf8 !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+}.at-dark .mt5700-badge-success {
+  color: #34d399 !important;
+}.at-dark .mt5700-badge-warning {
+  color: #fbbf24 !important;
+}.at-dark .mt5700-badge-danger {
+  color: #f87171 !important;
+}/* 响应式断点适配 (Mobile Viewport <= 768px) */
 @media (max-width: 768px) {.mt5700-hero-card {
     flex-direction: column !important;
     align-items: stretch !important;
-    padding: 18px 20px !important;
-    gap: 16px !important;
-  }.mt5700-hero-art {
-    width: 100% !important;
-    justify-content: space-between !important;
-    flex-wrap: nowrap !important;
+    padding: 10px 14px !important;
     gap: 8px !important;
-  }.mt-mascot-avatar {
-    width: 75px !important;
-    height: 65px !important;
   }.mt5700-hero-title {
-    font-size: 21px !important;
+    font-size: 17px !important;
   }.mt5700-card-header {
     padding: 0 !important;
     margin-bottom: 12px !important;
   }.mt5700-card-body {
     padding: 0 !important;
   }.mt5700-btn, .cbi-button {
-    padding: 7px 14px !important;
+    padding: 7px 12px !important;
     font-size: 12.5px !important;
   }
-}/* ==========================================================================
-   Soft Anime v2.16.0: 全局弹窗、输入框、下拉菜单优化与紧凑排版
-   ========================================================================== */
-
-/* ---------- 看板娘头像定制 (用户提供蓝发猫耳二次元头像) ---------- */
-.mt-mascot-avatar {
-  flex-shrink: 0 !important;
-  width: 76px !important;
-  height: 76px !important;
-  border-radius: 50% !important;
-  position: relative !important;
-  cursor: pointer !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: linear-gradient(135deg, #a78bfa 0%, #f472b6 100%) !important;
-  padding: 3px !important;
-  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.3) !important;
-  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
-  animation: mt-mascot-float 3.6s ease-in-out infinite !important;
-}.mt-mascot-avatar:hover {
-  transform: translateY(-4px) scale(1.08) !important;
-  box-shadow: 0 10px 24px rgba(139, 92, 246, 0.45) !important;
-}.mt-mascot-img {
-  width: 100% !important;
-  height: 100% !important;
-  border-radius: 50% !important;
-  object-fit: cover !important;
-  display: block !important;
-  background: #fbbf24 !important;
-}/* ---------- 紧凑排版优化 (减少冗余留白与长页面下拉) ---------- */
+}/* ---------- 紧凑排版优化 ---------- */
 .mt5700-page-body {
   display: flex !important;
   flex-direction: column !important;
   gap: 14px !important;
 }.mt5700-card {
   margin-bottom: 14px !important;
-}.mt5700-card-header {
-  padding: 0 !important;
-  margin-bottom: 14px !important;
 }.mt5700-card-body {
   padding: 0 !important;
-}.mt5700-hero-card {
-  padding: 16px 22px !important;
-  margin-bottom: 14px !important;
 }.mt5700-form-group {
   margin-bottom: 10px !important;
 }.mt5700-grid {
   gap: 14px !important;
-}/* ---------- 全局弹窗样式优化 (Modal Dialogs) ---------- */
+}/* ---------- 全局弹窗样式 (Modal Dialogs) ---------- */
 .mt5700-modal-mask, .cbi-modal, .modal-overlay, .modal-backdrop, .at-modal-mask {
   position: fixed !important;
   top: 0 !important;
   left: 0 !important;
   right: 0 !important;
   bottom: 0 !important;
-  background: rgba(15, 23, 42, 0.45) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
+  background: rgba(15, 23, 42, 0.5) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   z-index: 1000 !important;
   padding: 20px !important;
-  animation: mt-modal-fade 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  animation: mt-modal-fade 0.18s ease !important;
 }.mt5700-modal, .cbi-modal-dialog, .modal-dialog, .at-modal-dialog, .modal {
-  background: var(--mt5700-card-bg) !important;
-  backdrop-filter: blur(28px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
-  border-radius: var(--mt5700-radius-xl) !important;
-  border: 1.5px solid var(--mt5700-border) !important;
-  box-shadow: 0 25px 60px rgba(124, 58, 237, 0.25) !important;
+  background: var(--mt5700-float-bg) !important;
+  border-radius: var(--mt5700-radius-lg) !important;
+  border: 1px solid var(--mt5700-border) !important;
+  box-shadow: var(--mt5700-sh-float) !important;
   max-width: 540px !important;
   width: 100% !important;
-  padding: 24px 26px !important;
+  padding: 22px 24px !important;
   box-sizing: border-box !important;
   overflow: hidden !important;
-  animation: mt-modal-pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+  animation: mt-modal-pop 0.2s ease !important;
 }.mt5700-modal-title, .cbi-modal-title, .modal-title {
-  font-size: 17.5px !important;
+  font-size: 16.5px !important;
   font-weight: 700 !important;
-  color: #1e1b4b !important;
+  color: var(--mt5700-text) !important;
   margin: 0 0 12px !important;
   display: flex !important;
   align-items: center !important;
@@ -3142,74 +2936,74 @@ select.mt5700-select {
 }.mt5700-modal-title::before {
   content: '' !important;
   display: inline-block !important;
-  width: 4px !important;
-  height: 16px !important;
-  border-radius: 4px !important;
-  background: linear-gradient(180deg, #a78bfa 0%, #8b5cf6 100%) !important;
+  width: 3px !important;
+  height: 15px !important;
+  border-radius: 2px !important;
+  background: var(--mt5700-accent) !important;
 }.mt5700-modal-body, .cbi-modal-body, .modal-body {
   font-size: 13.5px !important;
   line-height: 1.6 !important;
-  color: #475569 !important;
-  margin-bottom: 20px !important;
+  color: var(--mt5700-text-secondary) !important;
+  margin-bottom: 18px !important;
 }.mt5700-modal-footer, .cbi-modal-actions, .modal-footer {
   display: flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
-  gap: 12px !important;
+  gap: 10px !important;
   padding-top: 14px !important;
-  border-top: 1px solid rgba(139, 92, 246, 0.1) !important;
+  border-top: 1px solid var(--mt5700-divider) !important;
 }@keyframes mt-modal-fade {from { opacity: 0; }to { opacity: 1; }
-}@keyframes mt-modal-pop {from { opacity: 0; transform: scale(0.92) translateY(12px); }to { opacity: 1; transform: scale(1) translateY(0); }
-}/* ---------- 文字输入框深度美化 ---------- */
+}@keyframes mt-modal-pop {from { opacity: 0; transform: translateY(8px); }to { opacity: 1; transform: translateY(0); }
+}/* ---------- 文字输入框统一样式 ---------- */
 .mt5700-input, .cbi-input-text, input[type="text"], input[type="password"], input[type="number"], input[type="search"], textarea {
-  background: rgba(255, 255, 255, 0.92) !important;
-  border: 1.5px solid rgba(199, 210, 254, 0.85) !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
   border-radius: var(--mt5700-radius-sm) !important;
-  color: #1e1b4b !important;
-  padding: 8px 14px !important;
+  color: #0f172a !important;
+  padding: 7px 12px !important;
   font-size: 13.5px !important;
   line-height: 1.4 !important;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
   box-sizing: border-box !important;
-  box-shadow: inset 0 1px 2px rgba(124, 58, 237, 0.04) !important;
+  box-shadow: none !important;
 }.mt5700-input:hover, .cbi-input-text:hover, input[type="text"]:hover, textarea:hover {
-  border-color: #a78bfa !important;
+  border-color: #94a3b8 !important;
   background: #ffffff !important;
 }.mt5700-input:focus, .cbi-input-text:focus, input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
-  border-color: #8b5cf6 !important;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22), inset 0 1px 2px rgba(124, 58, 237, 0.04) !important;
+  border-color: #087cba !important;
+  box-shadow: 0 0 0 3px rgba(8, 124, 186, 0.18) !important;
   outline: none !important;
   background: #ffffff !important;
-}/* ---------- 下拉选择菜单深度美化 ---------- */
+}/* ---------- 下拉选择菜单统一样式 ---------- */
 .mt5700-select, .cbi-input-select, select {
   appearance: none !important;
   -webkit-appearance: none !important;
-  background-color: rgba(255, 255, 255, 0.92) !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%238b5cf6'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E") !important;
+  background-color: #ffffff !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
-  background-position: right 12px center !important;
-  background-size: 15px 15px !important;
-  border: 1.5px solid rgba(199, 210, 254, 0.85) !important;
+  background-position: right 10px center !important;
+  background-size: 14px 14px !important;
+  border: 1px solid #cbd5e1 !important;
   border-radius: var(--mt5700-radius-sm) !important;
-  color: #1e1b4b !important;
-  padding: 8px 36px 8px 14px !important;
+  color: #0f172a !important;
+  padding: 7px 34px 7px 12px !important;
   font-size: 13.5px !important;
   line-height: 1.4 !important;
   cursor: pointer !important;
   box-sizing: border-box !important;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
 }.mt5700-select:hover, .cbi-input-select:hover, select:hover {
-  border-color: #a78bfa !important;
+  border-color: #94a3b8 !important;
   background-color: #ffffff !important;
 }.mt5700-select:focus, .cbi-input-select:focus, select:focus {
-  border-color: #8b5cf6 !important;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22) !important;
+  border-color: #087cba !important;
+  box-shadow: 0 0 0 3px rgba(8, 124, 186, 0.18) !important;
   outline: none !important;
   background-color: #ffffff !important;
 }.mt5700-select option, select option {
   background: #ffffff !important;
-  color: #1e1b4b !important;
-  padding: 8px !important;
+  color: #0f172a !important;
+  padding: 6px 8px !important;
 }/* ---------- 统计来源：贴合文字的紧凑方框（压过上面的全局 select 深度美化） ----------
  * 上面的 `.mt5700-select, .cbi-input-select, select` 用 !important 强制白底、
  * 深蓝紫粗体、13.5px 与 8px 36px 大内边距。来源下拉若复用天数输入框的
@@ -3294,25 +3088,24 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
   content: '·';
   margin-right: 4px;
   opacity: 0.6;
-}/* ---------- 调制方式与空间流 SVG 专属视觉网格 ---------- */
+}/* ---------- 调制方式与空间流 SVG 技术视觉网格 ---------- */
 .mt-mcs-visual-grid {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
-  gap: 16px !important;
-  margin-bottom: 16px !important;
+  gap: 14px !important;
+  margin-bottom: 14px !important;
 }.mt-mcs-box {
-  background: rgba(255, 255, 255, 0.82) !important;
-  border: 1px solid rgba(199, 210, 254, 0.6) !important;
-  border-radius: var(--mt5700-radius-lg) !important;
-  padding: 14px 16px !important;
+  background: var(--mt5700-subtle-bg) !important;
+  border: 1px solid var(--mt5700-border-subtle) !important;
+  border-radius: var(--mt5700-radius-md) !important;
+  padding: 12px 14px !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
-  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.05) !important;
-  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+  box-shadow: var(--mt5700-sh-1) !important;
+  transition: border-color 0.15s ease !important;
 }.mt-mcs-box:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 0 8px 20px rgba(139, 92, 246, 0.12) !important;
+  border-color: var(--mt5700-accent-light) !important;
 }.mt-mcs-header {
   width: 100% !important;
   display: flex !important;
@@ -3323,20 +3116,20 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
 }.mt-mcs-tag {
   display: inline-flex !important;
   align-items: center !important;
-  padding: 3px 9px !important;
-  border-radius: 9999px !important;
+  padding: 2px 9px !important;
+  border-radius: 4px !important;
   font-weight: 700 !important;
   font-size: 11px !important;
 }.mt-tag-cyan {
-  background: rgba(56, 189, 248, 0.18) !important;
-  color: #0284c7 !important;
-  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  background: rgba(8, 124, 186, 0.14) !important;
+  color: #087cba !important;
+  border: 1px solid rgba(8, 124, 186, 0.3) !important;
 }.mt-tag-purple {
-  background: rgba(167, 139, 250, 0.18) !important;
-  color: #7c3aed !important;
-  border: 1px solid rgba(167, 139, 250, 0.35) !important;
+  background: rgba(13, 148, 136, 0.14) !important;
+  color: #0d9488 !important;
+  border: 1px solid rgba(13, 148, 136, 0.3) !important;
 }.mt-mcs-desc {
-  color: #64748b !important;
+  color: var(--mt5700-text-secondary) !important;
   font-size: 11.5px !important;
 }.mt-constellation-svg, .mt-mimo-svg {
   width: 100% !important;
@@ -3344,29 +3137,36 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
   height: auto !important;
   display: block !important;
   overflow: visible !important;
-  filter: drop-shadow(0 4px 12px rgba(139, 92, 246, 0.12)) !important;
 }.mt-pill-tag {
   display: inline-flex !important;
   align-items: center !important;
   gap: 4px !important;
   padding: 2px 8px !important;
-  border-radius: 6px !important;
+  border-radius: 4px !important;
   font-size: 11px !important;
   font-weight: 700 !important;
   margin-right: 6px !important;
 }.mt-pill-cyan {
-  background: rgba(56, 189, 248, 0.2) !important;
-  color: #0284c7 !important;
+  background: rgba(8, 124, 186, 0.14) !important;
+  color: #087cba !important;
 }.mt-pill-purple {
-  background: rgba(167, 139, 250, 0.2) !important;
-  color: #7c3aed !important;
+  background: rgba(13, 148, 136, 0.14) !important;
+  color: #0d9488 !important;
 }/* ---------- 暗色模式补充 ---------- */
 .at-dark .mt-mcs-box {
-  background: rgba(15, 23, 42, 0.75) !important;
-  border-color: rgba(148, 163, 184, 0.2) !important;
+  background: #1a2335 !important;
+  border-color: #2a364d !important;
+}.at-dark .mt-tag-cyan, .at-dark .mt-pill-cyan {
+  background: rgba(56, 189, 248, 0.16) !important;
+  color: #38bdf8 !important;
+  border-color: rgba(56, 189, 248, 0.32) !important;
+}.at-dark .mt-tag-purple, .at-dark .mt-pill-purple {
+  background: rgba(45, 212, 191, 0.16) !important;
+  color: #2dd4bf !important;
+  border-color: rgba(45, 212, 191, 0.32) !important;
 }.at-dark .mt5700-modal, .at-dark .cbi-modal-dialog {
-  background: rgba(30, 41, 59, 0.96) !important;
-  border-color: rgba(148, 163, 184, 0.28) !important;
+  background: #1a2335 !important;
+  border-color: #334155 !important;
 }.at-dark .mt5700-modal-title, .at-dark .cbi-modal-title {
   color: #f8fafc !important;
 }.at-dark .mt5700-modal-body, .at-dark .cbi-modal-body {
@@ -3375,7 +3175,7 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
    移动端深度自适应响应式系统 (全面消除手机屏幕横向溢出与拥挤)
    ========================================================================== */
 
-.mt-anime-container {
+.mt-status-container {
   width: 100% !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
@@ -3384,7 +3184,7 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 10px;
-}@media (max-width: 768px) {.mt-anime-container {
+}@media (max-width: 768px) {.mt-status-container {
     padding: 0 !important;
   }.mt-stat-grid {
     grid-template-columns: 1fr !important;
@@ -3394,19 +3194,14 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
     gap: 12px !important;
   }.mt-card {
     padding: 14px 12px !important;
-    border-radius: 16px !important;
+    border-radius: 10px !important;
     box-sizing: border-box !important;
     width: 100% !important;
     max-width: 100% !important;
     overflow: hidden !important;
   }.mt5700-hero-card {
-    padding: 14px !important;
-    border-radius: 18px !important;
-  }.mt5700-hero-art {
-    width: 100% !important;
-    flex-wrap: wrap !important;
-    justify-content: flex-end !important;
-    gap: 8px !important;
+    padding: 10px 14px !important;
+    border-radius: 10px !important;
   }/* 链路拓扑：窄屏收窄图标与连线，保证三节点同行不溢出 */
   .mt-net-flow {
     gap: 2px !important;
@@ -3606,55 +3401,6 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
 }@keyframes mt-tower-breathe {0%, 100% { opacity: 0.88; transform: scale(1); }50% { opacity: 1; transform: scale(1.04); }
 }@media (prefers-reduced-motion: reduce) {.mt-tower-svg-box svg { animation: none !important; }
 }/* ==========================================================================
-   Hero 看板娘移动端排版优化 (Mobile hero mascot layout)
-   --------------------------------------------------------------------------
-   移动端原先继承 960px 断点的 column 布局：文案独占一行后，看板娘被
-   flex-end 顶到卡片右下角，左侧留下大片空白，卡片被撑高，头像看起来像
-   "贴边漂浮"。这里在 <=768px 改为紧凑的「左文右娘」行布局：头像与徽标/
-   标题垂直居中，文案列占满剩余宽度并可自动换行，卡片高度回落。
-
-   ⚠ 选择器刻意写成 `.x.x`（类名重复）以提高权重：
-   构建链的 CSS 压缩会把多个 `@media (max-width: 768px)` 块**合并/重排**，
-   源码里「本块位于文件末尾」不再等于「在压缩产物里最后生效」。原先仅靠
-   位置覆盖，实测产物中被更早的 `.mt5700-hero-art { width: 100% !important }`
-   反超——看板娘占满整行、文案列被压成 0 宽。重复类名让本条以更高特异性
-   稳定胜出，与压缩器如何重排无关。
-   ========================================================================== */
-@media (max-width: 768px) {.mt5700-hero-card.mt5700-hero-card {
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 10px !important;
-    padding: 14px !important;
-  }.mt5700-hero-card .mt5700-hero-content {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-  }.mt5700-hero-art.mt5700-hero-art {
-    flex: 0 0 auto !important;
-    width: auto !important;
-    min-width: 0 !important;
-    height: auto !important;
-    max-width: none !important;
-    align-self: center !important;
-    justify-content: flex-end !important;
-    flex-wrap: nowrap !important;
-  }.mt5700-hero-title.mt5700-hero-title {
-    font-size: 19px !important;
-  }.mt5700-hero-desc.mt5700-hero-desc {
-    font-size: 12px !important;
-    line-height: 1.45 !important;
-  }/* 看板娘头像维持正方形，避免被移动端 75×65 的非等比规则压成椭圆 */
-  .mt5700-hero-card .mt-mascot-avatar.mt-mascot-avatar {
-    width: 72px !important;
-    height: 72px !important;
-    aspect-ratio: 1 / 1 !important;
-  }.mt5700-hero-card .mt-mascot-img.mt-mascot-img {
-    width: 100% !important;
-    height: 100% !important;
-    border-radius: 50% !important;
-    object-fit: cover !important;
-  }
-}/* ==========================================================================
    信号趋势图 · 移动端专项（控件换行、读数条紧凑、字体适配）
    ========================================================================== */
 @media (max-width: 768px) {.mt-chart-head {
@@ -3744,8 +3490,6 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
 		border: 1px solid var(--mt5700-border-subtle);
 		border-radius: 999px;
 		box-shadow: var(--mt5700-sh-1);
-		backdrop-filter: var(--mt5700-glass);
-		-webkit-backdrop-filter: var(--mt5700-glass);
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
 		transition: box-shadow var(--mt5700-transition-fast), border-color var(--mt5700-transition-fast);
@@ -3830,10 +3574,8 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
 		-webkit-overflow-scrolling: touch;
 		background: var(--mt5700-float-bg);
 		border: 1px solid var(--mt5700-border);
-		border-radius: 16px;
+		border-radius: 10px;
 		box-shadow: var(--mt5700-sh-float);
-		backdrop-filter: var(--mt5700-glass);
-		-webkit-backdrop-filter: var(--mt5700-glass);
 	}
 
 	.at-tabmenu-panel[hidden] {
@@ -4044,13 +3786,8 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
 }/* ==========================================================================
    短信中心 · IM 会话界面
    --------------------------------------------------------------------------
-   视觉参照 sms_im_demo：左侧会话列表 + 右侧聊天气泡，收发双方均显示头像。
-   色系沿用演示稿的蓝紫配色（页面底色 #edf3fc、发送气泡 #2997f3 系），
-   按要求保持该色系不变，不随 LuCI 主题变量改写。
-
-   响应式：<820px 收成单栏，列表与会话二选一显示。
-   演示稿在窄屏直接 `display:none` 掉侧栏，结果手机上进了会话就切不回去，
-   这里补了返回按钮 + 状态类切换来避免。
+   左侧会话列表 + 右侧聊天气泡，收发双方显示简洁矢量图标徽章。
+   响应式：<820px 收成单栏，列表与会话二选一显示，并补返回按钮与状态类切换。
    ========================================================================== */
 
 .mt5700-sms-shell {
@@ -4105,14 +3842,19 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
   font-size: 11px;
   font-weight: 400;
 }.mt5700-sms-mark {
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 32px;
   height: 32px;
   color: #fff;
-  border-radius: 11px;
-  background: linear-gradient(135deg, #ff9dc9, #8b9dff);
-  box-shadow: 0 5px 14px rgba(157, 140, 240, .25);
+  border-radius: 8px;
+  background: #087cba;
+  box-shadow: 0 2px 6px rgba(8, 124, 186, .25);
+}.mt5700-sms-mark svg {
+  display: block;
+  width: 18px;
+  height: 18px;
 }.mt5700-sms-search {
   display: flex;
   align-items: center;
@@ -4226,15 +3968,27 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
   white-space: nowrap;
 }.mt5700-sms-side-foot {
   padding: 0 12px 12px;
-}/* ---------------- 头像 ---------------- */
+}/* ---------------- 头像图标徽章 ---------------- */
 
 .mt5700-sms-avatar {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
-  object-fit: cover;
   border-radius: 50%;
-  background: #f1eaff;
-}.mt5700-sms-avatar-lg { width: 48px; height: 48px; }.mt5700-sms-avatar-md { width: 44px; height: 44px; }.mt5700-sms-avatar-sm { width: 36px; height: 36px; }/* ---------------- 右：聊天区 ---------------- */
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid rgba(8, 124, 186, 0.22);
+  box-sizing: border-box;
+}.mt5700-sms-avatar svg {
+  display: block;
+  width: 54%;
+  height: 54%;
+}.mt5700-sms-avatar.is-sent {
+  background: #087cba;
+  color: #ffffff;
+  border-color: #087cba;
+}.mt5700-sms-avatar-lg { width: 44px; height: 44px; }.mt5700-sms-avatar-md { width: 40px; height: 40px; }.mt5700-sms-avatar-sm { width: 32px; height: 32px; }/* ---------------- 右：聊天区 ---------------- */
 
 .mt5700-sms-chat {
   display: flex;
@@ -4280,8 +4034,8 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
   margin-left: 2px;
   padding: 1px 8px;
   border-radius: 999px;
-  background: rgba(139, 92, 246, 0.12);
-  color: #7c5cd6;
+  background: rgba(8, 124, 186, 0.12);
+  color: #087cba;
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
@@ -4452,15 +4206,12 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
     height: calc(100dvh - 190px);
   }/* 默认显示会话列表；进入会话后由 .is-mobile-chat 切到聊天区 */
   .mt5700-sms-shell:not(.is-mobile-chat) .mt5700-sms-chat { display: none; }.mt5700-sms-shell.is-mobile-chat .mt5700-sms-side { display: none; }/*
-   * 顶部大标题压成一行。
-   * 手机上那块 hero 会吃掉近三分之一屏（标题 + 说明 + 看板娘），
-   * 剩给会话区的高度不够，输入框直接被顶到折叠线以下。
-   * 聊天页的正文才是主体，这里只留标题，说明/角标/看板娘全部让位。
+   * 顶部大标题压成一行，把更多纵向高度让给会话区与底部输入框。
    */
   .mt5700-sms-hero-compact {
-    padding: 12px 14px !important;
+    padding: 10px 14px !important;
     margin-bottom: 10px !important;
-  }.mt5700-sms-hero-compact .mt5700-hero-desc, .mt5700-sms-hero-compact .mt5700-hero-badge, .mt5700-sms-hero-compact .mt5700-hero-art {
+  }.mt5700-sms-hero-compact .mt5700-hero-desc, .mt5700-sms-hero-compact .mt5700-hero-badge {
     display: none !important;
   }.mt5700-sms-hero-compact .mt5700-hero-title {
     font-size: 17px !important;
@@ -4505,10 +4256,8 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
 }/* ==========================================================================
    短信中心 · 版式与弹窗修正
    --------------------------------------------------------------------------
-   全局「深度美化」段对 input / textarea / 按钮 / 弹窗使用了大量 !important，
-   与短信页自身的设计稿样式叠加后，会出现白底输入框、紫色发送键、气泡里
-   删除键独占一行、弹窗列表被裁切等问题。以下规则全部限定在短信页与短信
-   弹窗内部，只改外观，不动任何行为与接口。
+   以下规则全部限定在短信页与短信弹窗内部，保证输入框、发送键、气泡删除键
+   与弹窗滚动列表行为一致。
    ========================================================================== */
 
 /* ---------------- 会话头部 ---------------- */
@@ -5437,118 +5186,10 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
     font-size: 13px;
   }
 }/* ==========================================================================
-   v2.40.0 · 全局：英雄区看板娘防遮挡
-   --------------------------------------------------------------------------
-   本文件里同时躺着四代 hero 样式，看板娘被裁切 / 被压住来自三处：
-
-   1. `.mt5700-hero-card` 早期那代写的是 overflow:hidden，只靠后段一条
-      `overflow: visible !important` 救回来。构建链的压缩会把多个
-      `@media (max-width: 768px)` 合并重排，「源码在后段」不等于
-      「产物里最后生效」；一旦被反超，头像 hover 的上浮 + 缩放就被卡片上缘
-      裁掉半截。
-   2. `.mt5700-hero-art` 在 960 / 768 / 640 三个断点被写成
-      `width: 100% !important`：看板娘被拉到整行最右、紧贴屏幕边缘，正好
-      落进主题固定浮层（#floating-toolbar、右侧快捷按钮）的覆盖区。
-   3. 装饰光斑 `::before` 是 `z-index: 0` 的定位元素，而早期给 art 的
-      `z-index: 2` 一旦被反超，光斑就画在脸上。
-
-   写法与文件既有约定一致：选择器用 `.x.x` / `:not()` 把特异性抬到 (0, 3, 0)
-   以上，与压缩器如何重排无关。
-   `:not(.mt5700-sms-hero-compact)` 与 `.mt5700-page:not(.mt5700-sms-shell)`
-   把短信中心整页排除在外 —— 短信中心保持现状，不参与这次全局改动。
-   ========================================================================== */
-
-/* 卡片自身永不裁切。isolation 只建立「卡内」层叠上下文：
-   卡片本身仍是 z-index:auto，::before 光斑溢出到相邻卡片上方时
-   依旧按文档顺序画在下面，不会产生「装饰盖住下一张卡」的新事故 */
-.mt5700-hero-card.mt5700-hero-card:not(.mt5700-sms-hero-compact) {
-  position: relative !important;
-  z-index: auto !important;
-  overflow: visible !important;
-  isolation: isolate;
-  /* 看板娘与屏幕右缘之间的缓冲区，主题浮层再宽也压不到脸 */
-  padding-right: 26px !important;
-}/* 光斑永远在最底层，且不吃点击 */
-.mt5700-hero-card.mt5700-hero-card:not(.mt5700-sms-hero-compact)::before {
-  z-index: 0 !important;
-  pointer-events: none !important;
-}/* 文案列：光斑之上、看板娘之下；长标题自己换行，不把看板娘挤出卡片 */
-.mt5700-page:not(.mt5700-sms-shell) .mt5700-hero-content.mt5700-hero-content {
-  position: relative !important;
-  z-index: 1 !important;
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  overflow-wrap: anywhere;
-}/* 看板娘列：定宽、靠右、永不越界 —— 压掉三个断点遗留的 width:100% */
-.mt5700-page:not(.mt5700-sms-shell) .mt5700-hero-art.mt5700-hero-art {
-  position: relative !important;
-  z-index: 3 !important;
-  flex: 0 0 auto !important;
-  width: auto !important;
-  max-width: 100% !important;
-  height: auto !important;
-  min-width: 0 !important;
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  align-self: center !important;
-  justify-content: flex-end !important;
-  margin-left: auto !important;
-  overflow: visible !important;
-}.mt5700-page:not(.mt5700-sms-shell) .mt-mascot-speech-wrap.mt-mascot-speech-wrap {
-  position: relative !important;
-  z-index: 3 !important;
-  display: flex !important;
-  align-items: center !important;
-  flex: 0 0 auto !important;
-  min-width: 0 !important;
-}/* 头像本体：等宽等高的正圆，浮在光斑与文案之上，hover 不被裁 */
-.mt5700-page:not(.mt5700-sms-shell) .mt-mascot-avatar.mt-mascot-avatar {
-  position: relative !important;
-  z-index: 4 !important;
-  flex: 0 0 auto !important;
-  width: 76px !important;
-  height: 76px !important;
-  aspect-ratio: 1 / 1 !important;
-  border-radius: 50% !important;
-}/* 图片铺满圆形容器；底色改成与容器同色系：
-   mascot.png 因缓存/版本参数没加载出来时，露出的是紫色圆
-   而不是那块突兀的黄色补丁（旧版 background:#fbbf24） */
-.mt5700-page:not(.mt5700-sms-shell) .mt-mascot-img.mt-mascot-img {
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  border-radius: 50% !important;
-  object-fit: cover !important;
-  background: linear-gradient(135deg, #a78bfa 0%, #f472b6 100%) !important;
-}@media (max-width: 820px) {/* 窄屏维持「左文右娘」单行；右侧只留 16px，让头像稳稳落在卡片内 */
-  .mt5700-page:not(.mt5700-sms-shell) .mt5700-hero-card.mt5700-hero-card {
-    flex-wrap: nowrap !important;
-    padding-right: 16px !important;
-  }.mt5700-page:not(.mt5700-sms-shell) .mt5700-hero-art.mt5700-hero-art {
-    width: auto !important;
-    max-width: 44% !important;
-    margin-right: env(safe-area-inset-right, 0px) !important;
-  }.mt5700-page:not(.mt5700-sms-shell) .mt-mascot-avatar.mt-mascot-avatar {
-    width: 64px !important;
-    height: 64px !important;
-  }
-}@media (prefers-reduced-motion: reduce) {/* 悬浮动效每帧位移，低帧率/截图下看起来像「被切在边缘」 */
-  .mt5700-page:not(.mt5700-sms-shell) .mt-mascot-avatar.mt-mascot-avatar {
-    animation: none !important;
-  }
-}.at-dark .mt5700-page:not(.mt5700-sms-shell) .mt-mascot-img.mt-mascot-img {
-  background: linear-gradient(135deg, #6d5bd0 0%, #b0538a 100%) !important;
-}/* ==========================================================================
    v2.40.0 · 全局弹窗（短信中心的三套弹窗保持原样，全部排除在外）
    --------------------------------------------------------------------------
-   v2.16.0 那代弹窗规则有两个硬伤：
-   a) 遮罩 z-index 是 1000 !important —— 比主题自己的下拉/抽屉（普遍 1040+）
-      还低，弹窗一开，主题浮层从上面压过来；
-   b) 面板加了 `overflow: hidden !important`，却没有给内容区滚动能力。
-      长内容（升级条款、终端回显、长错误信息）直接被裁掉，且拉不动。
-   这里把面板改成「标题 / 正文 / 按钮」三段 flex：
-   需要滚动的是正文，按钮永远钉在面板底部，长文本自动换行。
+   把面板做成「标题 / 正文 / 按钮」三段 flex：需要滚动的是正文，按钮永远钉在
+   面板底部，长文本自动换行，遮罩层级高于主题浮层、低于自家 toast(10000)。
    ========================================================================== */
 
 /* 遮罩：抬到主题浮层之上，仍低于自家 toast(10000) */
@@ -5599,7 +5240,7 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
   gap: 10px !important;
   margin-top: 16px !important;
   padding: 14px 0 0 !important;
-  border-top: 1px solid rgba(139, 92, 246, 0.1) !important;
+  border-top: 1px solid var(--mt5700-divider) !important;
 }.mt5700-modal:not(.mt5700-sms-modal) .mt5700-modal-footer .mt5700-btn, .at-modal-mask:not(.mt5700-sms-prompt) .at-modal-actions .at-btn {
   min-height: 38px !important;
   display: inline-flex !important;
@@ -5691,7 +5332,7 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #7c3aed;
+  color: #087cba;
   white-space: nowrap;
 }.mt5700-logcatgroup-business .mt5700-logcatgroup-label {
   color: #0d9488;
@@ -5699,10 +5340,10 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(139, 92, 246, 0.22);
-  background: rgba(255, 255, 255, 0.72);
+  padding: 5px 11px;
+  border-radius: 6px;
+  border: 1px solid var(--mt5700-border, #cbd5e1);
+  background: var(--mt5700-card-bg, #ffffff);
   color: #475569;
   font-size: 12.5px;
   font-weight: 600;
@@ -5710,20 +5351,19 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
   cursor: pointer;
   user-select: none;
   white-space: nowrap;
-  transition: background .18s ease, border-color .18s ease,
-              box-shadow .18s ease, transform .18s ease;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 }.mt5700-logcatbtn:hover {
-  border-color: rgba(139, 92, 246, 0.5);
-  background: rgba(139, 92, 246, 0.1);
-  transform: translateY(-1px);
+  border-color: #087cba;
+  background: rgba(8, 124, 186, 0.08);
+  color: #087cba;
 }.mt5700-logcatbtn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25);
+  box-shadow: 0 0 0 3px rgba(8, 124, 186, 0.22);
 }.mt5700-logcatbtn.active {
   color: #ffffff;
-  border-color: transparent;
-  background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
-  box-shadow: 0 6px 16px rgba(139, 92, 246, 0.32);
+  border-color: #087cba;
+  background: #087cba;
+  box-shadow: var(--mt5700-sh-1);
 }.mt5700-logcatbtn-icon {
   font-size: 13px;
   line-height: 1;
@@ -5733,8 +5373,8 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
   font-variant-numeric: tabular-nums;
   padding: 0 5px;
   border-radius: 999px;
-  background: rgba(139, 92, 246, 0.12);
-  color: #7c3aed;
+  background: rgba(8, 124, 186, 0.12);
+  color: #087cba;
 }.mt5700-logcatbtn.active .mt5700-logcatbtn-count {
   background: rgba(255, 255, 255, 0.24);
   color: #ffffff;
@@ -5748,16 +5388,14 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
   justify-content: center;
   margin: 6px 0;
   padding: 4px 0;
-  background: rgba(139, 92, 246, 0.07);
-  border-top: 1px solid rgba(139, 92, 246, 0.12);
-  border-bottom: 1px solid rgba(139, 92, 246, 0.12);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: #f1f5f9;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
 }.mt5700-logday-text {
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: #7c3aed;
+  color: #087cba;
 }/* ---------- 行内类别徽章 ---------- */
 .mt5700-logcat {
   flex: 0 0 auto;
@@ -5831,7 +5469,7 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
   margin-left: 6px;
   font-size: 11px;
   font-weight: 600;
-  color: #7c3aed;
+  color: #087cba;
   cursor: pointer;
   user-select: none;
   white-space: nowrap;
@@ -5871,29 +5509,34 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
   cursor: default;
 }/* ---------- 暗色模式 ---------- */
 .at-dark .mt5700-logcatbtn {
-  background: rgba(139, 92, 246, 0.12);
-  border-color: rgba(139, 92, 246, 0.3);
+  background: #1a2335;
+  border-color: #2a364d;
   color: #cbd5e1;
+}.at-dark .mt5700-logcatbtn:hover {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
 }.at-dark .mt5700-logcatbtn.active {
+  background: #0284c7;
   color: #ffffff;
-  border-color: transparent;
+  border-color: #0284c7;
 }.at-dark .mt5700-logcatbtn-count {
-  background: rgba(139, 92, 246, 0.2);
-  color: #c4b5fd;
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
 }.at-dark .mt5700-logcatgroup-label {
-  color: #c4b5fd;
+  color: #38bdf8;
 }.at-dark .mt5700-logcatgroup-business .mt5700-logcatgroup-label {
   color: #5eead4;
 }.at-dark .mt5700-logday {
-  background: rgba(139, 92, 246, 0.14);
-  border-top-color: rgba(139, 92, 246, 0.24);
-  border-bottom-color: rgba(139, 92, 246, 0.24);
+  background: #1a2335;
+  border-top-color: #2a364d;
+  border-bottom-color: #2a364d;
 }.at-dark .mt5700-logday-text {
-  color: #c4b5fd;
+  color: #7dd3fc;
 }.at-dark .mt5700-logmsg-clamped .mt5700-logexpand {
-  background: rgba(22, 27, 46, 0.94);
-  box-shadow: -8px 0 8px rgba(22, 27, 46, 0.94);
-  color: #c4b5fd;
+  background: #161e2e;
+  box-shadow: -8px 0 8px #161e2e;
+  color: #7dd3fc;
 }.at-dark .mt5700-logerrwrn {
   border-color: rgba(248, 113, 113, 0.45);
   background: rgba(248, 113, 113, 0.12);
@@ -5929,7 +5572,7 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
   }.mt5700-logcatrow::-webkit-scrollbar {
     height: 4px;
   }.mt5700-logcatrow::-webkit-scrollbar-thumb {
-    background: rgba(139, 92, 246, 0.25);
+    background: rgba(100, 116, 139, 0.32);
     border-radius: 999px;
   }.mt5700-logcatbtn {
     padding: 5px 10px;
@@ -5963,95 +5606,66 @@ html.at-dark .mt-usage-cell.source .mt-usage-auto select.mt-usage-source option 
     gap: 6px;
     line-height: 1.6;
   }
-}/* 主题自带的固定浮层（#floating-toolbar / .floating-toolbar，右缘竖条）
-   会正好压在英雄区右侧的看板娘上。只在「确实存在这个浮层」的主题下让出
-   一条右沟（56px > 常见浮层宽度 40~48px），没有它的主题保持原来的
-   16~26px 内距，不白白浪费横向空间。 */
-@supports selector(body:has(*)) {body:has(#floating-toolbar) .mt5700-page:not(.mt5700-sms-shell) .mt5700-hero-card.mt5700-hero-card, body:has(.floating-toolbar) .mt5700-page:not(.mt5700-sms-shell) .mt5700-hero-card.mt5700-hero-card {
-    padding-right: 56px !important;
-  }
 }/* ==========================================================================
    v2.41 调制方式与空间流卡片: 内容铺满卡片 + 双图同比例 (320×190) 对齐
    ========================================================================== */
-.mt-mcs-visual-grid {display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px!important;width:100%!important;margin:0 0 14px!important}.mt-mcs-box {width:100%!important;box-sizing:border-box!important;align-items:stretch!important;padding:12px 14px!important}.mt-mcs-header {gap:8px!important;flex-wrap:nowrap!important;min-width:0!important}.mt-mcs-tag {white-space:nowrap!important;flex-shrink:0!important}.mt-mcs-desc {flex:1!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:right!important}.mt-constellation-svg, .mt-mimo-svg {width:100%!important;max-width:none!important;height:auto!important;aspect-ratio:320/190!important;border-radius:12px!important}.mt-constellation-svg circle.mt-anim-pulse, .mt-mimo-svg circle.mt-anim-pulse {transform-box:fill-box!important;transform-origin:center!important}@media (max-width:900px) {.mt-mcs-visual-grid {grid-template-columns:1fr!important}}/* ==========================================================================
+.mt-mcs-visual-grid {display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px!important;width:100%!important;margin:0 0 14px!important}.mt-mcs-box {width:100%!important;box-sizing:border-box!important;align-items:stretch!important;padding:12px 14px!important}.mt-mcs-header {gap:8px!important;flex-wrap:nowrap!important;min-width:0!important}.mt-mcs-tag {white-space:nowrap!important;flex-shrink:0!important}.mt-mcs-desc {flex:1!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:right!important}.mt-constellation-svg, .mt-mimo-svg {width:100%!important;max-width:none!important;height:auto!important;aspect-ratio:320/190!important;border-radius:8px!important}@media (max-width:900px) {.mt-mcs-visual-grid {grid-template-columns:1fr!important}}/* ==========================================================================
    v2.41.1 手机端显示优化
    - 右侧浮动工具条: 缩小按钮、贴底避让、半透明，不再遮挡表格/速率文字
    - KV 表格窄屏下标签允许换行，值列完整可见
    ========================================================================== */
 @media (max-width:900px) {.floating-toolbar {right:8px!important;top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom))!important}.floating-toolbar button, .floating-toolbar .toolbar-list > * {width:34px!important;height:34px!important}.floating-toolbar .toolbar-list {gap:8px!important;opacity:.95!important}.floating-toolbar {opacity:.95!important}.mt5700-table-kv tbody td:nth-child(1) {white-space:normal!important}.mt5700-table-kv tbody tr {gap:10px!important;padding:8px 2px!important}
 }/* ==========================================================================
-   v2.41.4 英雄栏高度全局收紧 (桌面/平板/手机)，看板娘等比缩放保持完整显示
+   页面标题栏高度紧凑化
    ========================================================================== */
-.mt5700-hero-card.mt5700-hero-card:not(.mt5700-sms-hero-compact) {padding-top:10px!important;padding-bottom:10px!important;gap:16px!important;margin-bottom:12px!important}.mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt5700-hero-badge {margin-bottom:5px!important;padding:2px 12px!important;font-size:11px!important}.mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt5700-hero-title {font-size:21px!important;margin-bottom:3px!important}.mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt5700-hero-desc {font-size:12.5px!important;line-height:1.4!important}.mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt-mascot-avatar, .mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt-mascot-avatar.mt-mascot-avatar {width:60px!important;height:60px!important}.mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt-mascot-img.mt-mascot-img {width:100%!important;height:100%!important}@media (max-width:960px) {.mt5700-hero-card.mt5700-hero-card:not(.mt5700-sms-hero-compact) {flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:10px 14px!important}.mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt5700-hero-art.mt5700-hero-art {width:auto!important;height:auto!important;max-width:none!important;flex:0 0 auto!important;align-self:center!important;justify-content:flex-end!important}
-}@media (max-width:768px) {.mt5700-hero-card.mt5700-hero-card:not(.mt5700-sms-hero-compact) {padding:9px 12px!important}.mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt5700-hero-title.mt5700-hero-title {font-size:17px!important;margin-bottom:2px!important}.mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt5700-hero-desc {font-size:11.5px!important}.mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt5700-hero-badge {margin-bottom:4px!important}.mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt-mascot-avatar, .mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt-mascot-avatar.mt-mascot-avatar {width:52px!important;height:52px!important}
+.mt5700-hero-card.mt5700-hero-card:not(.mt5700-sms-hero-compact) {padding-top:10px!important;padding-bottom:10px!important;gap:12px!important;margin-bottom:12px!important}.mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt5700-hero-badge {margin-bottom:4px!important;padding:2px 10px!important;font-size:11px!important}.mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt5700-hero-title {font-size:19px!important;margin-bottom:2px!important}.mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt5700-hero-desc {font-size:12.5px!important;line-height:1.45!important}@media (max-width:768px) {.mt5700-hero-card.mt5700-hero-card:not(.mt5700-sms-hero-compact) {padding:9px 12px!important}.mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt5700-hero-title.mt5700-hero-title {font-size:17px!important;margin-bottom:2px!important}.mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt5700-hero-desc {font-size:11.5px!important}.mt5700-hero-card:not(.mt5700-sms-hero-compact) .mt5700-hero-badge {margin-bottom:3px!important}
 }/* ==========================================================================
-   v2.41.7 插件全局背景：三角网格铺底（随明暗主题切换）+ 双角色每次刷新随机显示其一
-   网格层为 fixed 装饰层（z-index:0），应用内容经 .mt5700-app {z-index:1}抬到其上；
-   app::before 原不透明底色改为半透明水洗层，让网格透出并保证正文可读。
-   ========================================================================== */
-#mt5700-global-bg {position:fixed!important;inset:0!important;z-index:0!important;pointer-events:none!important;background:url(/luci-static/resources/mt5700d/bg/triangle-grid-light.webp) center/cover no-repeat!important}.mt5700-app {z-index:1!important}.mt5700-app::before {background:radial-gradient(ellipse 60% 45% at 15% 8%,rgba(8,124,186,0.10),transparent 62%),radial-gradient(ellipse 50% 40% at 85% 12%,rgba(41,169,225,0.08),transparent 60%),radial-gradient(ellipse 55% 45% at 50% 100%,rgba(14,157,189,0.07),transparent 65%),linear-gradient(rgba(245,243,255,0.55),rgba(224,242,254,0.55))!important}.mt-bg-char {position:absolute!important;pointer-events:none!important;transform-origin:center bottom!important;filter:drop-shadow(0 8px 20px rgba(15,23,42,0.20))!important}.mt-bg-pc, .mt-bg-mobile {display:none!important}.mt-bg-pc {width:clamp(220px,26vw,380px)!important}.mt-bg-mobile {width:clamp(140px,46vw,210px)!important}@media (min-width:769px) {.mt-bg-pc {display:block!important}}@media (max-width:768px) {.mt-bg-mobile {display:block!important}}html.at-dark #mt5700-global-bg {background-image:url(/luci-static/resources/mt5700d/bg/triangle-grid-dark.webp)!important}html.at-dark .mt5700-app::before {background:radial-gradient(ellipse 60% 45% at 15% 8%,rgba(97,201,244,0.13),transparent 62%),radial-gradient(ellipse 50% 40% at 85% 12%,rgba(41,169,225,0.10),transparent 60%),radial-gradient(ellipse 55% 45% at 50% 100%,rgba(14,157,189,0.10),transparent 65%),linear-gradient(rgba(13,17,30,0.58),rgba(19,24,43,0.58))!important}/* ==========================================================================
-   v2.41.8 全局背景层级修正：内容容器 #maincontent 抬到装饰层之上，
-   角色恒在文字/数据下层且固定右侧（JS 侧只随机垂直偏移与旋转）
-   ========================================================================== */
-#maincontent {position:relative!important;z-index:1!important}.mt5700-app {z-index:auto!important}/* ==========================================================================
-   v2.41.9 全局背景观感对齐参考稿：网格更淡（水洗加强）、角色大幅化并贴右下角出血
-   ========================================================================== */
-.mt5700-app::before {background:radial-gradient(ellipse 60% 45% at 15% 8%,rgba(8,124,186,0.10),transparent 62%),radial-gradient(ellipse 50% 40% at 85% 12%,rgba(41,169,225,0.08),transparent 60%),radial-gradient(ellipse 55% 45% at 50% 100%,rgba(14,157,189,0.07),transparent 65%),linear-gradient(rgba(245,243,255,0.74),rgba(228,240,252,0.74))!important}.mt-bg-pc {width:clamp(280px,38vw,680px)!important}.mt-bg-mobile {width:clamp(170px,52vw,280px)!important}html.at-dark .mt5700-app::before {background:radial-gradient(ellipse 60% 45% at 15% 8%,rgba(97,201,244,0.13),transparent 62%),radial-gradient(ellipse 50% 40% at 85% 12%,rgba(41,169,225,0.10),transparent 60%),radial-gradient(ellipse 55% 45% at 50% 100%,rgba(14,157,189,0.10),transparent 65%),linear-gradient(rgba(13,17,30,0.6),rgba(19,24,43,0.6))!important}/* ==========================================================================
-   v2.42.0 全局透明度：降低卡片底色不透明度，让右下角色隔着卡片隐约可见
-   ========================================================================== */
-:root {--mt5700-card-bg:rgba(255,255,255,0.64)!important;--mt5700-card-bg-hover:rgba(255,255,255,0.78)!important}html.at-dark {--mt5700-card-bg:rgba(19,35,55,0.70)!important;--mt5700-card-bg-hover:rgba(26,53,77,0.80)!important}/* ==========================================================================
-   v2.42.1 卡片透明度再降一档：角色透出更明显
-   ========================================================================== */
-:root {--mt5700-card-bg:rgba(255,255,255,0.56)!important;--mt5700-card-bg-hover:rgba(255,255,255,0.72)!important}html.at-dark {--mt5700-card-bg:rgba(19,35,55,0.62)!important;--mt5700-card-bg-hover:rgba(26,53,77,0.74)!important}/* ==========================================================================
-   v2.43.0 夜间模式兼容收口（issue #26）
-   历史 CSS 里输入框 / 下拉 / 次级按钮 / 表格行等写死了浅色底，暗色主题下
-   前端整体已切暗（html.at-dark，由 mt5700d/theme.js 判定写入），
-   这些组件仍是白底深字甚至白底浅字。统一在此收口为暗色形态；
-   各组件分散的暗色覆盖（.at-dark ...）值一致，不冲突。
+   夜间模式兼容收口（issue #26）
    ========================================================================== */
 
 /* 输入框 / 文本域 / 下拉：暗色底 + 浅色字 */
 html.at-dark .mt5700-input, html.at-dark .cbi-input-text, html.at-dark .cbi-input-password, html.at-dark input[type="text"], html.at-dark input[type="number"], html.at-dark input[type="password"], html.at-dark textarea, html.at-dark .mt5700-select, html.at-dark select.cbi-input-select, html.at-dark select {
-  background: rgba(30, 38, 62, 0.92) !important;
-  background-color: rgba(30, 38, 62, 0.92) !important;
-  border-color: rgba(148, 163, 184, 0.3) !important;
+  background: #0f172a !important;
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
   color: #e2e8f0 !important;
   box-shadow: none !important;
 }html.at-dark .mt5700-input:hover, html.at-dark .cbi-input-text:hover, html.at-dark input[type="text"]:hover, html.at-dark textarea:hover, html.at-dark .mt5700-select:hover, html.at-dark .cbi-input-select:hover, html.at-dark select:hover {
-  background: rgba(38, 48, 78, 0.95) !important;
-  background-color: rgba(38, 48, 78, 0.95) !important;
-  border-color: rgba(167, 139, 250, 0.55) !important;
+  background: #161e2e !important;
+  background-color: #161e2e !important;
+  border-color: #475569 !important;
 }html.at-dark .mt5700-input:focus, html.at-dark .cbi-input-text:focus, html.at-dark input[type="text"]:focus, html.at-dark input[type="password"]:focus, html.at-dark .mt5700-select:focus, html.at-dark .cbi-input-select:focus, html.at-dark select:focus {
-  border-color: #a78bfa !important;
-  background: rgba(30, 38, 62, 0.98) !important;
-  background-color: rgba(30, 38, 62, 0.98) !important;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25) !important;
+  border-color: #38bdf8 !important;
+  background: #0f172a !important;
+  background-color: #0f172a !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22) !important;
 }html.at-dark .mt5700-input::placeholder, html.at-dark input::placeholder, html.at-dark textarea::placeholder {
   color: rgba(148, 163, 184, 0.65) !important;
-}/* 下拉展开的选项弹层（浏览器原生渲染，按操作系统规则取色） */
+}/* 下拉展开的选项弹层 */
 html.at-dark .mt5700-select option, html.at-dark .cbi-input-select option, html.at-dark select option {
-  background: #1e2438 !important;
+  background: #1e293b !important;
   color: #f1f5f9 !important;
-}/* 次级按钮 / 中性按钮：白底 → 暗色底 */
+}/* 次级按钮 / 中性按钮 */
 html.at-dark .mt5700-btn-secondary, html.at-dark .cbi-button-neutral {
-  background: rgba(30, 38, 62, 0.92) !important;
-  border-color: rgba(167, 139, 250, 0.4) !important;
+  background: #1e293b !important;
+  border-color: #334155 !important;
   color: #e2e8f0 !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }html.at-dark .mt5700-btn-secondary:hover:not(:disabled), html.at-dark .cbi-button-neutral:hover:not(:disabled) {
-  background: rgba(38, 48, 78, 0.98) !important;
-  border-color: #a78bfa !important;
+  background: #273549 !important;
+  border-color: #38bdf8 !important;
   color: #ffffff !important;
-}/* 表格行：白底斑马纹 → 暗色斑马纹 */
+}/* 表格行 */
 html.at-dark .mt5700-table tr {
-  background: rgba(22, 27, 46, 0.65) !important;
+  background: #161e2e !important;
   border-bottom: 1px solid rgba(148, 163, 184, 0.12) !important;
 }html.at-dark .mt5700-table tr:hover {
-  background: rgba(30, 38, 62, 0.9) !important;
-}/* 日志页工具栏下拉：亮紫字在暗底上提亮一档 */
+  background: #1e293b !important;
+}/* 日志页工具栏下拉 */
 html.at-dark .mt5700-logselect select {
-  color: #a78bfa !important;
-  background-color: rgba(139, 92, 246, 0.14) !important;
+  color: #e2e8f0 !important;
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
 }/* 复选框滑块边缘在暗底上的描边 */
 html.at-dark .mt5700-switch input[type="checkbox"] {
   border-color: rgba(148, 163, 184, 0.35) !important;
@@ -6107,7 +5721,7 @@ html.at-dark .mt5700-switch input[type="checkbox"] {
   color: var(--mt5700-text-secondary, #475569);
   border-bottom-color: currentColor;
 }.mt5700-author-link:focus-visible {
-  outline: 2px solid var(--mt5700-accent, #6366f1);
+  outline: 2px solid var(--mt5700-accent, #087cba);
   outline-offset: 2px;
 }
 @media (max-width: 768px) {
@@ -6288,15 +5902,9 @@ html.at-dark .mt5700-switch input[type="checkbox"] {
 /* ==========================================================================
    v2.46.4 多列表格移动端紧凑堆叠（网络设置·邻区扫描 / 拨号设置·PDP 上下文）
    --------------------------------------------------------------------------
-   问题：上方「表格 Soft Anime 样式」节的 .mt5700-table td
-   { padding:12px 14px !important; font-size:13px !important } 声明位置在
-   ≤600px 堆叠规则之后，!important 把卡片化后的 td 顶回桌面尺寸——实测
-   堆叠行高 44px，邻区单卡 8 行约 370px，一屏只放得下一个邻区；
-   601~768px 区间则维持 8 列真表格，贴边临界还要横向拖动。
-   方案：给调用方传了专类的表格（api.table options.className）在 ≤768px
-   统一改为两列网格堆叠卡（制式|频段 / ARFCN|PCI / RSRP|RSRQ / SINR|操作，
-   PDP 为 CID|协议 / APN|状态 / 操作整行），行数减半、行高压回约 26px；
-   本节声明位置在 Soft Anime 节之后且特异性更高，同级 !important 下后者胜。
+   问题：上方表格统一节的 .mt5700-table td 带 !important，声明位置在 ≤600px
+   堆叠规则之后。方案：给调用方传了专类的表格（api.table options.className）在
+   ≤768px 统一改为两列网格堆叠卡（邻区 / PDP），本节声明位置在后且特异性更高。
    ========================================================================== */
 @media (max-width: 768px) {
   .mt5700-table-wrapper:has(> .mt5700-table-neighbor),
@@ -6385,19 +5993,7 @@ html.at-dark .mt5700-switch input[type="checkbox"] {
 /* ==========================================================================
    短信中心 · 夜间模式适配（仅 html.at-dark 生效）
    --------------------------------------------------------------------------
-   短信页是全站唯一一套「写死浅色」的 palette（见上文 IM 会话界面一节的
-   说明：保持蓝紫配色、不随主题变量改写），所以夜间模式下它留在浅色，
-   而主题又把继承文字改成浅色 —— 浅底浅字，搜索框 1.10、归档弹窗正文 1.07。
-
-   这里给同一套结构补一份暗色 palette：只在 html.at-dark 下覆盖颜色类属性，
-   布局、间距、字号、圆角、阴影层级、动效一律不动。
-   亮色态没有任何规则命中 —— 所有选择器都以 html.at-dark 开头。
-
-   两种界面模式都覆盖：
-   - normal：本文件 `@media (min-width: 821px)` 的 QQ 式会话窗口；
-   - minimal：md3.css 只改了弹窗表面与页面容器，没有任何短信专属样式，
-     这里的选择器特异性高于 md3.css 的 `html[data-ui-mode="minimal"] …`，
-     保证两种模式下读到的是同一份暗色（复用同一组语义色，便于维护）。
+   短信页自带浅色会话色板，这里在 html.at-dark 下提供配套的暗色色板。
    ========================================================================== */
 
 /* 语义色：只换值，不改名，页内所有 var(--sms-*) 使用点自动跟随 */
@@ -6491,8 +6087,8 @@ html.at-dark .mt5700-sms-shell .mt5700-sms-chat-head {
 }html.at-dark .mt5700-sms-shell .mt5700-sms-channel {
   color: #8ea0b3;
 }html.at-dark .mt5700-sms-shell .mt5700-sms-channel-status {
-  background: rgba(139, 92, 246, .18);
-  color: #c4b5fd;
+  background: rgba(56, 189, 248, .16);
+  color: #7dd3fc;
 }html.at-dark .mt5700-sms-shell .mt5700-sms-dot {
   background: #7d8b9c;
 }html.at-dark .mt5700-sms-shell .mt5700-sms-chat-actions .mt5700-btn-ghost {
@@ -6533,12 +6129,18 @@ html.at-dark .mt5700-sms-shell .mt5700-sms-msgs {
 }html.at-dark .mt5700-sms-shell .mt5700-sms-del:hover {
   background: rgba(239, 68, 68, .16) !important;
 }html.at-dark .mt5700-sms-shell .mt5700-sms-avatar {
-  background: #2a3039;
+  background: #1e3a5f;
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, .28);
+}html.at-dark .mt5700-sms-shell .mt5700-sms-avatar.is-sent {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0284c7;
 }
 
-/* 空状态提示（原为 #818cf8，浅底上 2.71，深底上需提亮） */
+/* 空状态提示 */
 html.at-dark .mt5700-sms-shell .mt5700-empty-text {
-  color: #a5b4fc !important;
+  color: #94a3b8 !important;
 }
 
 /* 输入区：输入框、发送键、字数提示 */
@@ -6867,7 +6469,7 @@ html.at-dark .mt5700-sms-prompt .cbi-input-text:hover {
 html.at-dark .mt5700-cmd-label { color: #e2e8f0; }html.at-dark .mt5700-cmd-code { color: #8fa3b8; }html.at-dark .mt5700-cmd-group {
   background: rgba(22, 27, 46, .6);
   border-color: rgba(148, 163, 184, .16);
-}html.at-dark .mt5700-cmd-group-head:hover { background: rgba(139, 92, 246, .1); }html.at-dark .mt5700-cmd-group-title { color: #e2e8f0; }html.at-dark .mt5700-cmd-group-caret { border-color: #8fa3b8; }html.at-dark .mt5700-cmd-kind-read {
+}html.at-dark .mt5700-cmd-group-head:hover { background: rgba(56, 189, 248, .1); }html.at-dark .mt5700-cmd-group-title { color: #e2e8f0; }html.at-dark .mt5700-cmd-group-caret { border-color: #8fa3b8; }html.at-dark .mt5700-cmd-kind-read {
   color: #6ee7b7;
   background: rgba(16, 185, 129, .16);
 }html.at-dark .mt5700-cmd-kind-write {

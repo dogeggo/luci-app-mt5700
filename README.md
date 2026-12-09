@@ -614,21 +614,20 @@ MT5700M 模组只有一个主控制 AT 串口（PC UI）。QModem 与本插件�
 
 ### 角色素材与知识产权声明
 
-本项目界面引用了**两部不同作品**的角色形象，均不在 GPL-3.0-only 授权范围内：
+OpenWrt 插件前端（`htdocs/`）与固件安装包（IPK / APK）**已彻底移除全部二次元角色素材**（原 `mascot.png`、`bg/character-*.webp`、`avatar-recv.png`、`avatar-sent.png`）及对应的 `ARTWORK-NOTICE.txt`。目前仅仓库 `docs/images/` 目录仍保留历史界面截图与文档站头像副本（不随固件软件包分发），涉及两部作品，均不在 `GPL-3.0-only` 授权范围内：
 
-- **英雄区头像**（`mascot.png`）：《异环》（NTE / Neverness to Everness）的「薄荷」（Mint），
+- **文档站头像**（`docs/images/mascot.png`）：《异环》（NTE / Neverness to Everness）的「薄荷」（Mint），
   著作权归苏州幻塔网络科技有限公司（Hotta Studio）/ 完美世界游戏。
-- **PC / 移动端背景**（`bg/character-{pc,mobile}-{dark,light}.webp`）：《蔚蓝档案》（Blue Archive）
+- **历史截图中的背景立绘**（原 `bg/character-{pc,mobile}-{dark,light}.webp`，已从插件移除）：《蔚蓝档案》（Blue Archive）
   的「阿罗娜 / 彩奈」（Arona，浅色）与「普拉娜」（Plana，深色），
   权利标注 `© NEXON Games Co., Ltd. & Yostar, Inc.`（国服含上海悠星网络科技有限公司）。
 
-- **授权状态**：本仓库尚未取得权利人的书面许可，也未留存可核验的官方开放许可；项目开源或非商业使用的描述均不构成权利人的授权。
-- **保留决定与分发风险**：按维护者决定，上述素材继续保留在界面与安装包内作装饰用途。这不是权利人的授权，也不能仅凭素材与 GPL 代码同包分发就断言其属于 GPLv3 所称的独立聚合。安装包会附带 `ARTWORK-NOTICE.txt` 说明权利归属；若权利人提出异议，将移除或替换。
-- **完整清单**：逐文件尺寸与 SHA-256 指纹、角色识别依据、图稿性质、授权状态与处置要求见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) 第 2 节。背景图为二次创作插画，绘师与原始出处未在仓库内留存，角色身份识别未经权利人确认。
+- **授权状态**：本仓库尚未取得权利人的书面许可，也未留存可核验的官方开放许可；项目开源或非商业使用的描述均不构成权利人的授权。若权利人就仓库 `docs/` 中的历史副本提出异议，将及时移除或替换。
+- **完整清单**：历史文件尺寸、SHA-256 指纹、角色识别依据与变更记录见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) 第 2 节。
 
 ### 第三方软件依赖与许可证
 
-Rust 后端依赖各自保留上游许可证。正式 APK / IPK 会附带逐项依赖清单及许可证全文，安装后位于 `/usr/share/licenses/luci-app-mt5700/RUST-DEPENDENCIES.md`；同一目录还包含项目 GPL-3.0 全文、角色素材声明 `ARTWORK-NOTICE.txt`，以及 Mozilla CA 根证书数据所用的 `CDLA-Permissive-2.0` 完整协议。项目代码的 GPL-3.0-only 不会覆盖第三方依赖或角色素材。更多细节见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。
+Rust 后端依赖各自保留上游许可证。正式 APK / IPK 会附带逐项依赖清单及许可证全文，安装后位于 `/usr/share/licenses/luci-app-mt5700/RUST-DEPENDENCIES.md`；同一目录还包含项目 GPL-3.0 全文以及 Mozilla CA 根证书数据所用的 `CDLA-Permissive-2.0` 完整协议。项目代码的 GPL-3.0-only 不会覆盖第三方依赖或仓库文档中的第三方资产。更多细节见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。
 
 ### 商标与指称使用
 

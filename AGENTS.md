@@ -42,8 +42,7 @@
 - **行尾强制 LF**：`.gitattributes` 已声明 `* text=auto eol=lf`，禁止提交 CRLF。
 - **更新日志同步**：任何进入 `main` 的功能 / 修复 / 样式 / 行为改动，必须同步更新 `CHANGELOG.md`（随改动提交，或在同版本定版提交前补齐），不得只改代码不写日志。
   - **更新日志豁免**（需维护者明确要求）：纯文案微调、署名文案变更、门禁脚本与规则文档（`checks.yml`、`tests/*-test.js`、本文件）自身的维护，若不发版、不提升包版本、不改变渲染结果与运行时行为，可不写 `CHANGELOG.md`；提交说明仍须写清改动与原因。此例外不适用于功能、修复、行为或视觉样式改动，也不免除发版时的版本一致性要求。
-- **角色素材归属**：`htdocs/luci-static/resources/mt5700d/bg/character-*.webp` 是《蔚蓝档案》（Blue Archive）角色「阿罗娜 / 彩奈」（浅色）与「普拉娜」（深色）的二次创作插画，与英雄区头像 `mascot.png`（《异环》薄荷）**不是同一作品、不是同一权利人**。逐文件指纹、识别依据与授权状态以 `THIRD-PARTY-NOTICES.md` 第 2 节为唯一事实源；改动素材或声明时须同步该文件、README 与文档站，不得再把背景图归到《异环》/ Hotta Studio 名下。
-  按维护者决定，素材保留在安装包内；包内必须同时安装 `root/usr/share/licenses/luci-app-mt5700/ARTWORK-NOTICE.txt`，不得只留图片不留声明。
+- **角色素材清理约定**：LuCI 插件与固件软件包（`htdocs/` 与 `root/`）已彻底移除所有第三方二次元角色图片（原 `mascot.png`、`bg/character-*.webp`、`avatar-recv.png`、`avatar-sent.png`）及 `ARTWORK-NOTICE.txt`，不得再向 `htdocs/` 引入未授权角色插画或二次元视觉元素。仓库 `docs/images/` 中仅留存的历史文档副本及其权利归属以 `THIRD-PARTY-NOTICES.md` 第 2 节为唯一事实源。
 - **i18n 约定**：源语言为简体中文。共享组件文案由 `mt5700.js` 的 `trText()` 统一调用 LuCI `_()`（不要缩成 `tr`：`api.table` 的局部 `var tr` 会遮蔽同名函数）。`po/templates/luci-app-mt5700.pot` 与 `po/zh_Hans/luci-app-mt5700.po` 的 msgid 集合必须一致、无重复、zh_Hans 的 msgstr 非空，且 `menu.d` 的每个标题都已收录。新增语言在 `po/<lang>/` 下建同名文件，不改视图；改动 po、菜单标题或共享组件后执行 `node tests/i18n-test.js`。
 - **发版版本一致性 + 文档徽标同步**：提升版本号（打 `v*` 标签出正式版）时，以下引用必须与新 `PKG_VERSION` 一致，缺一不可：  
   `Makefile` 的 `PKG_VERSION` ＝ `compat.js` 的 `MT5700_UI_VERSION` ＝ `src/rust/Cargo.toml` 的 `version` ＝ `CHANGELOG.md` 新增版本小节 ＝ `docs/release-notes/v<版本>.md`；  
@@ -78,7 +77,7 @@
 
 - 不递增的后果是「代码已改、界面未变」：清理或调样式会被浏览器缓存整段吞掉，甚至与旧缓存拼出不存在的组合。
 - `MT5700_UI_VERSION` 会并入 `L.env.resource_version`，是**所有** `require` 的版本分量；它与 `PKG_VERSION` 脱节时，升级后用户仍会加载旧模块（曾落后 9 个版本）。
-- `MT5700_CSS_VERSION` 同时用于 `mascot.png?v=`，递增会让看板娘图片重新拉取一次，属预期副作用。
+- `MT5700_CSS_VERSION`、`AT_CSS_VERSION` 与 `GLOBAL_CSS_VERSION` 分别控制三张样式表的缓存失效，改动对应样式表时必须递增。
 - `.mt5700-author-label` 目前是占位选择器（视图已不再渲染该节点）；清理它属于样式改动，须递增 `MT5700_CSS_VERSION` 并同步 `tests/usage-source-test.js` 的基线断言。
 
 ### 响应式配置弹窗交互规范（Right Drawer / Modal Bottom Sheet）
@@ -145,7 +144,7 @@
 
 ```sh
 node tests/author-attribution-test.js
-node tests/dual-ui-mode-test.js
+node tests/console-ui-test.js
 ```
 
 ---

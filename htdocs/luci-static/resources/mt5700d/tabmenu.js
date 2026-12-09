@@ -172,9 +172,7 @@ var AtTabmenu = (function () {
 	}
 
 	// 生成图标包裹层：span.at-tabmenu-icon > svg
-	// 图标改由全局 Icon Manager 提供：普通模式返回逐字保留的 TAB_ICONS 图元
-	// （stroke 1.8、24×24、视觉零变化），极简模式返回重新绘制的 MD3 图元。
-	// svg 上的 data-mt-icon 让模式切换时只重绘内部图元，不重建菜单 DOM / 不重复注册事件。
+	// 图标由全局 Icon Manager（mt5700d/icons.js）统一提供，24×24 线性风格，stroke=1.8。
 	function buildIconEl(key) {
 		var iconKey = 'nav-' + (TAB_ICONS[key] ? key : 'fallback');
 		var svg = null;

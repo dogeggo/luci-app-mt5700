@@ -7,191 +7,26 @@
 'require mt5700d/theme';
 'require mt5700d/tabmenu';
 'require mt5700d/icons';
-'require mt5700d/uimode';
 /* global L, AtTheme */
 /**
  * MT5700 LuCI 前端公共组件库：页面骨架、卡片/面板、表单控件、
- * 信号仪表与网络能力总评（木桶原理取最差项），以及实时速率折线图。
+ * 信号仪表与技术可视化图（QAM 星座图 / MIMO 空间流 / 蜂窝信号格）。
  */
 
-// 注入新样式
-// 2.46.11 → 2.46.12：常用命令改为 9 条 3×3 独占整行，卡片内边距与图标略放大。
+// 注入样式
+// 2.46.12 → 3.0.0：重构为现代 OpenWrt 网络控制台风格，移除二次元视觉资产与双 UI 模式。
 // uhttpd 对静态资源恒给 Last-Modified: 1970，样式表失效只能靠这个版本戳，
 // 不递增的话老用户升级后仍是「代码已改、界面未变」。
-var MT5700_CSS_VERSION = '2.46.12';
+var MT5700_CSS_VERSION = '3.0.0';
 // 全局视觉修订层：弹窗文字可见性 + 后端未就绪提示条。
-// 这两项是**插件级组件**，不属于某个页面；本模块被 12 个视图全部 require，
+// 这两项是插件级组件，不属于某个页面；本模块被 12 个视图全部 require，
 // 因此在这里注入即可一次覆盖所有页面（含只依赖 mt5700 的服务配置页）。
-// 独立版本号：以后只调这两块样式时不必连带刷新体积更大的 mt5700.css。
-var GLOBAL_CSS_VERSION = '1.0.0';
-// 极简模式（Material Design 3）视觉层：只在 data-ui-mode="minimal" 时命中，
-// 全部规则带 html[data-ui-mode="minimal"] 前缀，普通模式零影响。
-var MT5700_MD3_CSS_VERSION = '1.4.0';
+var GLOBAL_CSS_VERSION = '1.1.0';
 // 先落主题明暗结论（html.at-dark / at-light），再注入样式，避免首屏明暗闪烁
 if (window.AtTheme) window.AtTheme.apply();
 if (window.AtTheme) window.AtTheme.injectCss('/luci-static/resources/mt5700d/mt5700.css?v=' + MT5700_CSS_VERSION);
 // 放在 mt5700.css 之后加载，作为最终修订层（同特异性时后者胜出）
 if (window.AtTheme) window.AtTheme.injectCss('/luci-static/resources/mt5700d/global.css?v=' + GLOBAL_CSS_VERSION);
-// 双 UI 视觉层最后注入：需要压过 mt5700.css 里带 !important 的弹窗/输入框覆盖。
-// uimode.js 已在 require 阶段同步写好 <html data-ui-mode>，此处不会闪普通模式。
-if (window.AtTheme) window.AtTheme.injectCss('/luci-static/resources/mt5700d/md3.css?v=' + MT5700_MD3_CSS_VERSION);
-
-/*
- * 插件全局背景：三角网格铺底（网格明暗由 CSS html.at-dark 切换），两个角色每次
- * 刷新随机显示其一、随机落位。PC 与手机各用一套角色图，显示哪张由 CSS 断点决定
- * （不依赖 UA）；角色立绘分 light / dark 两套变体，随主题明暗选择
- * （mt5700d/theme.js 判定），运行时切换主题自动换图。
- * 网格层 fixed + pointer-events:none，应用内容经 .mt5700-app{z-index:1} 抬到其上。
- */
-(function () {
-	var base = '/luci-static/resources/mt5700d/bg/';
-	var themeBound = false;      // AtTheme.onChange 只注册一次，避免反复挂载导致监听器堆积
-	var viewportBound = false;   // 断点监听同样只注册一次
-	var wallpaperOn = true;
-	var wallpaperResolved = false;
-
-	function variant() {
-		return (window.AtTheme && typeof window.AtTheme.dark === 'function' && window.AtTheme.dark()) ? 'dark' : 'light';
-	}
-
-	/* 当前断点下**真正会被 CSS 显示**的角色图：mt5700.css 里 <=768px 只显示
-	 * .mt-bg-mobile、>=769px 只显示 .mt-bg-pc。看不到的那张不设 src 就不发起
-	 * 下载（桌面端省 93 KB、手机端省 107 KB），跨断点时再按需补图，
-	 * 视觉与原来完全一致（隐藏的那张本来就是 display:none）。
-	 * 无 matchMedia 的老引擎返回 null → 退回旧行为（两张都加载）。 */
-	function visibleKind() {
-		try {
-			if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-				return window.matchMedia('(max-width: 768px)').matches ? 'mobile' : 'pc';
-			}
-		} catch (e) { /* 老引擎匹配不到就退回两张都加载 */ }
-		return null;
-	}
-
-	/* 主题明暗或断点变化后重算角色图地址；隐藏的那张保持原 src（已下载的不重下） */
-	function applyChars() {
-		var layer = document.getElementById('mt5700-global-bg');
-		if (!layer) return;
-		var v = variant();
-		var want = visibleKind();
-		var imgs = layer.querySelectorAll('.mt-bg-char');
-		for (var i = 0; i < imgs.length; i++) {
-			var kind = imgs[i].getAttribute('data-kind');
-			if (!kind) continue;
-			if (want && kind !== want) continue;
-			imgs[i].src = base + 'character-' + kind + '-' + v + '.webp';
-		}
-	}
-
-	/* 跨过 768px 断点时补上另一张（首次可见才下载） */
-	function bindViewport() {
-		if (viewportBound || typeof window === 'undefined'
-			|| typeof window.matchMedia !== 'function') return;
-		viewportBound = true;
-		try {
-			var mq = window.matchMedia('(max-width: 768px)');
-			if (mq.addEventListener) mq.addEventListener('change', applyChars);
-			else if (mq.addListener) mq.addListener(applyChars); /* Safari<14 */
-		} catch (e) { /* ignore */ }
-	}
-
-	/* 主题运行时切换（Aurora 顶部按钮等）→ 换对应明暗变体立绘。
-	 * 回调按 id 现查 layer：极简模式卸载后自动空转，不会持有已移除节点的引用。 */
-	function bindTheme() {
-		if (themeBound || !window.AtTheme || typeof window.AtTheme.onChange !== 'function') return;
-		themeBound = true;
-		window.AtTheme.onChange(applyChars);
-	}
-
-	function mountGlobalBg() {
-		if (document.getElementById('mt5700-global-bg')) return;
-		bindTheme();
-		bindViewport();
-		var layer = document.createElement('div');
-		layer.id = 'mt5700-global-bg';
-
-		var mk = function (cls, kind) {
-			var img = document.createElement('img');
-			img.className = 'mt-bg-char ' + cls;
-			img.alt = '';
-			img.setAttribute('data-kind', kind);
-			/* 不在这里写 src：先挂节点，再由 applyChars 只为当前断点那张下发地址 */
-			layer.appendChild(img);
-			return img;
-		};
-		mk('mt-bg-pc', 'pc');
-		mk('mt-bg-mobile', 'mobile');
-
-		/* 随机落位：一律右侧，仅垂直偏移 / 旋转 / 透明度随机，水平只做少量抖动。
-		 * 层级由 CSS 保证：#mt5700-global-bg(z:0) 恒在 #maincontent(z:1) 之下，
-		 * 角色只出现在文字与数据的下层，绝不遮挡正文。 */
-		var rand = function (a, b) { return a + Math.random() * (b - a); };
-		var chars = layer.querySelectorAll('.mt-bg-char');
-		for (var i = 0; i < chars.length; i++) {
-			var el = chars[i];
-			el.style.right = rand(0, 3).toFixed(1) + 'vw';
-			el.style.bottom = rand(-2, 2).toFixed(1) + 'vh';
-			el.style.transform = 'rotate(' + rand(-5, 5).toFixed(1) + 'deg)';
-			el.style.opacity = rand(0.82, 0.96).toFixed(2);
-		}
-
-		(document.body || document.documentElement).appendChild(layer);
-		/* 节点已入 DOM，按当前断点只为可见的那张角色图下发 src */
-		applyChars();
-	}
-
-	/* 极简模式判定：背景层与看板娘都靠它决定是否真正卸载 */
-	function isMinimal() {
-		try {
-			return !!(window.AtUimode && typeof window.AtUimode.current === 'function'
-				&& window.AtUimode.current() === 'minimal');
-		} catch (e) { return false; }
-	}
-
-	/* 极简模式是**真卸载**：移除整个 layer 节点，webP 不再发起请求、不再占内存；
-	 * 不是 display:none 假隐藏。切回普通模式时按需重建，主题回调无需重复注册。 */
-	function syncGlobalBg() {
-		if (!wallpaperResolved) return;
-		var layer = document.getElementById('mt5700-global-bg');
-		if (isMinimal() || !wallpaperOn) {
-			if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
-			return;
-		}
-		mountGlobalBg();
-	}
-
-	function startGlobalBg() {
-		/* 壁纸总开关：UCI mt5700d.config.wallpaper_enabled（服务配置页「界面」卡片），
-		 * 缺省视为开启；uci 读取失败（异常/超时）也按开启兜底，避免配置问题弄丢背景。 */
-		var boot = function (on) {
-			wallpaperOn = (on !== false);
-			wallpaperResolved = true;
-			syncGlobalBg();
-		};
-		/* 模式切换监听只注册一次（AtUimode.onChange 内部去重）；注册时的立即回调
-		 * 因 wallpaperResolved=false 自动跳过，等 UCI 结论到了再由 boot() 对齐。 */
-		if (window.AtUimode && typeof window.AtUimode.onChange === 'function') {
-			window.AtUimode.onChange(function () { syncGlobalBg(); });
-		}
-		try {
-			if (window.L && L.uci && L.resolveDefault) {
-				L.resolveDefault(L.uci.load('mt5700d')).then(function () {
-					boot((L.uci.get('mt5700d', 'config', 'wallpaper_enabled') || '1') !== '0');
-				}).catch(function () { boot(true); });
-			} else {
-				boot(true);
-			}
-		} catch (e) {
-			boot(true);
-		}
-	}
-
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', startGlobalBg);
-	} else {
-		startGlobalBg();
-	}
-})();
 
 var Mt5700 = (function () {
 	var api = {};
@@ -219,58 +54,7 @@ var Mt5700 = (function () {
 	}
 	api.tr = trText;
 
-	/* ================= 双 UI 模式：视觉层钩子（业务逻辑零改动） =================
-	 * 全部判断只依赖全局 AtUimode 单例；未加载 / 异常一律按普通模式兜底，
-	 * 保证普通模式在任何情况下都走原有代码路径。
-	 */
-	function isMinimal() {
-		try {
-			return !!(typeof window !== 'undefined' && window.AtUimode
-				&& typeof window.AtUimode.current === 'function'
-				&& window.AtUimode.current() === 'minimal');
-		} catch (e) { return false; }
-	}
-
-	/* 弹窗 / 浮层创建后打上当前模式标记：所有弹窗自动读取当前模式 */
-	function decorate(el) {
-		try {
-			if (typeof window !== 'undefined' && window.AtUimode
-				&& typeof window.AtUimode.decorate === 'function') {
-				window.AtUimode.decorate(el);
-			}
-		} catch (e) { /* ignore */ }
-		return el;
-	}
-
-	/* 看板娘由统一的模式钩子管理：极简模式下**不创建 img 节点**（不请求
-	 * mascot.png），切回普通模式再插入。只注册一次监听，切页不会累积闭包。
-	 *
-	 * root：可选的作用域。`api.page()` 里页面节点尚未挂到 document，
-	 * 必须把 node 传进来才能在挂载前找到它自己的 `.mt5700-hero-art`；
-	 * 否则 `document.querySelectorAll` 什么也找不到，看板娘永远不会插入。 */
-	function syncMascots(root) {
-		var scope = root || document;
-		if (typeof document === 'undefined' || !scope.querySelectorAll
-			|| typeof api.mascot !== 'function') return;
-		var minimal = isMinimal();
-		var arts = scope.querySelectorAll('.mt5700-hero-art');
-		for (var i = 0; i < arts.length; i++) {
-			var art = arts[i];
-			var existing = art.querySelector('.mt-mascot-speech-wrap');
-			if (minimal) {
-				if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
-			} else if (!existing) {
-				art.insertBefore(api.mascot().el, art.firstChild);
-			}
-		}
-	}
-
-	/* ---- hero 栏（页面标题卡）：极简模式真卸载 ----
-	 * hero 是装饰性标题卡（徽标 + 大标题 + 副标题 + 插画），页面身份已由 LuCI
-	 * 面包屑与菜单标题表达，极简模式下重复一遍只是占竖向空间。
-	 * 因此这里**不创建节点**（不是 CSS 隐藏）：正文直接从页面顶部开始。
-	 * 切回普通模式时按同一组参数原地重建、插回正文之前，普通模式 DOM 结构不变。
-	 */
+	/* ---- 页面标题栏（现代 OpenWrt 控制台紧凑页头） ---- */
 	function buildHero(args) {
 		var a = args || {};
 		var hero = E('div', { 'class': 'mt5700-hero-card' });
@@ -285,39 +69,8 @@ var Mt5700 = (function () {
 			content.appendChild(E('p', { 'class': 'mt5700-hero-desc' }, a.subtitle));
 		}
 		hero.appendChild(content);
-		hero.appendChild(E('div', { 'class': 'mt5700-hero-art' }));
 		if (a.extraClass) hero.classList.add(a.extraClass);
 		return hero;
-	}
-
-	function syncHero(page) {
-		if (!page) return;
-		if (isMinimal()) {
-			if (page._hero && page._hero.parentNode === page) page.removeChild(page._hero);
-			page._hero = null;
-			return;
-		}
-		if (page._hero && page._hero.parentNode === page) return;
-		var hero = buildHero(page._heroArgs);
-		page._hero = hero;
-		page.insertBefore(hero, page._body || null);
-	}
-
-	var modeBound = false;
-	function bindMode() {
-		if (modeBound) return;
-		modeBound = true;
-		try {
-			if (typeof window !== 'undefined' && window.AtUimode
-				&& typeof window.AtUimode.onChange === 'function') {
-				window.AtUimode.onChange(function () {
-					if (typeof document === 'undefined' || !document.querySelectorAll) return;
-					var pages = document.querySelectorAll('.mt5700-page');
-					for (var i = 0; i < pages.length; i++) syncHero(pages[i]);
-					syncMascots();
-				});
-			}
-		} catch (e) { /* ignore */ }
 	}
 
 	/* ================= 工具函数 ================= */
@@ -370,111 +123,13 @@ var Mt5700 = (function () {
 		return el;
 	}
 
-	/* ---- 极简模式：轻量版数据可视化（同一数据语义，去掉装饰节点） ----
-	 * 普通模式的 constellationSvg / mimoSvg 逐字保留，只在极简模式走这里。
-	 * 不创建 defs 渐变 / 参考同心环 / 逐点光晕圆 / SMIL animateMotion /
-	 * 脉冲动画 class；256QAM 场景 DOM 节点从 ~520 降到 ~260，且无持续动画。
-	 * 颜色统一走 MD3 tokens（style 内的 CSS 变量），无硬编码装饰色。
-	 */
-	function minimalConstellationSvg(modType) {
-		var W = 320, H = 190, CX = 160, CY = 100;
-		var svg = svgEl('svg', {
-			'class': 'mt-constellation-svg',
-			viewBox: '0 0 ' + W + ' ' + H,
-			fill: 'none',
-			xmlns: 'http://www.w3.org/2000/svg'
-		});
-		var mod = String(modType || '').toUpperCase();
-		var levels = [-48, -16, 16, 48], r = '2.4';
-		if (mod.indexOf('QPSK') >= 0) { levels = [-36, 36]; r = '3.4'; }
-		else if (mod.indexOf('256QAM') >= 0) {
-			levels = [];
-			for (var k = 0; k < 16; k++) levels.push(-60 + k * 8);
-			r = '1.3';
-		} else if (mod.indexOf('64QAM') >= 0) { levels = [-60, -36, -12, 12, 36, 60]; r = '2'; }
-
-		svg.appendChild(svgEl('rect', {
-			x: '2', y: '2', width: String(W - 4), height: String(H - 4), rx: '12',
-			style: 'fill: var(--md-sys-color-surface-container-low, #f7f2f7); stroke: var(--md-sys-color-outline-variant, #cac4d0)'
-		}));
-		levels.forEach(function (lvx) {
-			levels.forEach(function (lvy) {
-				svg.appendChild(svgEl('circle', {
-					cx: CX + lvx, cy: CY + lvy, r: r,
-					style: 'fill: var(--md-sys-color-primary, #6750a4)'
-				}));
-			});
-		});
-		var label = svgEl('text', {
-			x: '16', y: '26', 'font-size': '11', 'font-family': 'sans-serif',
-			style: 'fill: var(--md-sys-color-on-surface-variant, #49454f)'
-		});
-		label.textContent = mod || '16QAM';
-		svg.appendChild(label);
-		return svg;
-	}
-
-	function minimalMimoSvg(rank) {
-		var W = 320, H = 190;
-		var svg = svgEl('svg', {
-			'class': 'mt-mimo-svg',
-			viewBox: '0 0 ' + W + ' ' + H,
-			fill: 'none',
-			xmlns: 'http://www.w3.org/2000/svg'
-		});
-		var numRank = parseInt(rank, 10) || 4;
-		if (numRank < 1) numRank = 1;
-		if (numRank > 4) numRank = 4;
-		var antY = [56, 88, 120, 152];
-		var ink = 'fill: var(--md-sys-color-on-surface-variant, #49454f)';
-
-		svg.appendChild(svgEl('rect', {
-			x: '2', y: '2', width: String(W - 4), height: String(H - 4), rx: '12',
-			style: 'fill: var(--md-sys-color-surface-container-low, #f7f2f7); stroke: var(--md-sys-color-outline-variant, #cac4d0)'
-		}));
-		var ht = svgEl('text', { x: '46', y: '30', 'text-anchor': 'middle', 'font-size': '9', 'font-family': 'sans-serif', style: ink });
-		ht.textContent = '基站 TX';
-		svg.appendChild(ht);
-		var hr = svgEl('text', { x: '274', y: '30', 'text-anchor': 'middle', 'font-size': '9', 'font-family': 'sans-serif', style: ink });
-		hr.textContent = '模组 RX';
-		svg.appendChild(hr);
-
-		for (var i = 0; i < 4; i++) {
-			var active = i < numRank;
-			var dot = active
-				? 'fill: var(--md-sys-color-primary, #6750a4)'
-				: 'fill: var(--md-sys-color-outline, #79747e)';
-			svg.appendChild(svgEl('circle', { cx: '44', cy: antY[i], r: '4.5', style: dot }));
-			svg.appendChild(svgEl('circle', { cx: '276', cy: antY[i], r: '4.5', style: dot }));
-			var t1 = svgEl('text', { x: '22', y: antY[i] + 3.5, 'font-size': '8.5', 'font-family': 'monospace', style: ink });
-			t1.textContent = 'T' + (i + 1);
-			svg.appendChild(t1);
-			var t2 = svgEl('text', { x: '289', y: antY[i] + 3.5, 'font-size': '8.5', 'font-family': 'monospace', style: ink });
-			t2.textContent = 'R' + (i + 1);
-			svg.appendChild(t2);
-			if (active) {
-				svg.appendChild(svgEl('path', {
-					d: 'M 56 ' + antY[i] + ' C 120 ' + (antY[i] - 18) + ', 200 ' + (antY[i] + 18) + ', 264 ' + antY[i],
-					style: 'stroke: var(--md-sys-color-primary, #6750a4)',
-					'stroke-width': '2.4', 'stroke-linecap': 'round', 'stroke-dasharray': '6 6'
-				}));
-			}
-		}
-		var label = svgEl('text', { x: '16', y: '178', 'font-size': '11', 'font-family': 'sans-serif', style: ink });
-		label.textContent = 'MIMO ' + numRank + '×' + numRank;
-		svg.appendChild(label);
-		return svg;
-	}
-
 	/*
-	 * QAM 星座图 (v2.41 重绘)
-	 * 与空间流图共用 320×190 视窗，保证两图同比例、渲染后高度一致、样式对齐。
-	 * 状态表达：按模组实际上报的调制方式绘制对应阶数的星座点阵
-	 *   QPSK 2×2=4 点 / 16QAM 4×4=16 点 / 64QAM 6×6=36 点 / 256QAM 16×16=256 点，
-	 * 点阵越密代表单符号承载比特越多；每种调制一个主题色，角标实时显示当前调制。
+	 * QAM 星座图（仪表盘技术视图）
+	 * 与空间流图共用 320×190 视窗，保证两图同比例、渲染后高度一致。
+	 * 按模组实际上报的调制方式绘制对应阶数的星座点阵：
+	 *   QPSK 2×2=4 点 / 16QAM 4×4=16 点 / 64QAM 6×6=36 点 / 256QAM 16×16=256 点。
 	 */
 	api.constellationSvg = function (modType) {
-		if (isMinimal()) return minimalConstellationSvg(modType);
 		var W = 320, H = 190, CX = 160, CY = 100;
 		var svg = svgEl('svg', {
 			'class': 'mt-constellation-svg',
@@ -484,76 +139,58 @@ var Mt5700 = (function () {
 		});
 
 		var mod = String(modType || '').toUpperCase();
-
-		/* 按调制阶数选点阵、点径与主题色 (点间距随阶数收敛，模拟真实判决域收缩) */
-		var spec = { color: '#a78bfa', levels: [-48, -16, 16, 48], r: '2.4', glow: true };   // 16QAM
+		var spec = { color: '#38bdf8', levels: [-48, -16, 16, 48], r: '2.4' };   // 16QAM
 		if (mod.indexOf('QPSK') >= 0) {
-			spec = { color: '#38bdf8', levels: [-36, 36], r: '3.4', glow: true };
+			spec = { color: '#60a5fa', levels: [-36, 36], r: '3.4' };
 		} else if (mod.indexOf('256QAM') >= 0) {
-			/* 256QAM 必须画 16×16 = 256 个映射点，角标与图必须一致 */
 			var lv256 = [];
 			for (var k = 0; k < 16; k++) lv256.push(-60 + k * 8);
-			spec = { color: '#34d399', levels: lv256, r: '1.3', glow: false };
+			spec = { color: '#10b981', levels: lv256, r: '1.35' };
 		} else if (mod.indexOf('64QAM') >= 0) {
-			spec = { color: '#f472b6', levels: [-60, -36, -12, 12, 36, 60], r: '2', glow: true };
+			spec = { color: '#f59e0b', levels: [-60, -36, -12, 12, 36, 60], r: '2.0' };
 		}
 
-		var defs = svgEl('defs');
-		defs.innerHTML =
-			'<radialGradient id="mtqam-bg" cx="50%" cy="42%" r="82%">' +
-			'<stop offset="0%" stop-color="#1d3050"/>' +
-			'<stop offset="55%" stop-color="#131c30"/>' +
-			'<stop offset="100%" stop-color="#0b1120"/>' +
-			'</radialGradient>' +
-			'<radialGradient id="mtqam-glow" cx="50%" cy="50%" r="50%">' +
-			'<stop offset="0%" stop-color="' + spec.color + '" stop-opacity="0.5"/>' +
-			'<stop offset="100%" stop-color="' + spec.color + '" stop-opacity="0"/>' +
-			'</radialGradient>' +
-			'<linearGradient id="mtqam-badge" x1="0" y1="0" x2="1" y2="1">' +
-			'<stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#38bdf8"/>' +
-			'</linearGradient>';
-		svg.appendChild(defs);
+		// 深灰蓝射频仪器面板底
+		svg.appendChild(svgEl('rect', {
+			x: '1', y: '1', width: String(W - 2), height: String(H - 2), rx: '8',
+			fill: '#0f172a', stroke: '#334155', 'stroke-width': '1'
+		}));
 
-		// 深空面板底
-		svg.appendChild(svgEl('rect', { x: '2', y: '2', width: String(W - 4), height: String(H - 4), rx: '14', fill: 'url(#mtqam-bg)', stroke: 'rgba(167, 139, 250, 0.28)', 'stroke-width': '1' }));
-
-		// 参考同心环 (SNR 越高可用判决域越大)
-		[22, 44, 66].forEach(function (r) {
-			svg.appendChild(svgEl('circle', { cx: CX, cy: CY, r: r, stroke: 'rgba(148, 163, 184, 0.15)', 'stroke-width': '1', 'stroke-dasharray': '3 5' }));
+		// 参考同心环
+		[24, 48, 70].forEach(function (r) {
+			svg.appendChild(svgEl('circle', {
+				cx: CX, cy: CY, r: r,
+				stroke: 'rgba(148, 163, 184, 0.16)', 'stroke-width': '1', 'stroke-dasharray': '3 4'
+			}));
 		});
 
-		// I/Q 坐标轴与箭头
-		svg.appendChild(svgEl('line', { x1: '20', y1: CY, x2: W - 18, y2: CY, stroke: 'rgba(255,255,255,0.22)', 'stroke-width': '1' }));
-		svg.appendChild(svgEl('line', { x1: CX, y1: '18', x2: CX, y2: H - 14, stroke: 'rgba(255,255,255,0.22)', 'stroke-width': '1' }));
-		svg.appendChild(svgEl('path', { d: 'M ' + (W - 25) + ' ' + (CY - 3.5) + ' L ' + (W - 18) + ' ' + CY + ' L ' + (W - 25) + ' ' + (CY + 3.5), stroke: 'rgba(255,255,255,0.4)', 'stroke-width': '1', fill: 'none' }));
-		svg.appendChild(svgEl('path', { d: 'M ' + (CX - 3.5) + ' 25 L ' + CX + ' 18 L ' + (CX + 3.5) + ' 25', stroke: 'rgba(255,255,255,0.4)', 'stroke-width': '1', fill: 'none' }));
-		var tI = svgEl('text', { x: W - 28, y: CY - 7, fill: '#94a3b8', 'font-size': '9.5', 'font-style': 'italic', 'font-family': 'sans-serif' });
+		// I/Q 坐标轴
+		svg.appendChild(svgEl('line', { x1: '20', y1: CY, x2: W - 18, y2: CY, stroke: 'rgba(148, 163, 184, 0.32)', 'stroke-width': '1' }));
+		svg.appendChild(svgEl('line', { x1: CX, y1: '18', x2: CX, y2: H - 14, stroke: 'rgba(148, 163, 184, 0.32)', 'stroke-width': '1' }));
+		var tI = svgEl('text', { x: W - 26, y: CY - 6, fill: '#94a3b8', 'font-size': '9.5', 'font-family': 'monospace' });
 		tI.textContent = 'I';
 		svg.appendChild(tI);
-		var tQ = svgEl('text', { x: CX + 7, y: '27', fill: '#94a3b8', 'font-size': '9.5', 'font-style': 'italic', 'font-family': 'sans-serif' });
+		var tQ = svgEl('text', { x: CX + 7, y: '26', fill: '#94a3b8', 'font-size': '9.5', 'font-family': 'monospace' });
 		tQ.textContent = 'Q';
 		svg.appendChild(tQ);
 
-		// 星座点: 光晕 + 实点 (256QAM 点太多不再逐点光晕，避免 500+ 节点卡顿)
-		var seq = 0;
+		// 星座点阵
 		spec.levels.forEach(function (lvx) {
 			spec.levels.forEach(function (lvy) {
-				var px = CX + lvx, py = CY + lvy;
-				if (spec.glow) {
-					svg.appendChild(svgEl('circle', { cx: px, cy: py, r: '7', fill: 'url(#mtqam-glow)' }));
-				}
-				var dot = svgEl('circle', { cx: px, cy: py, r: spec.r, fill: spec.color, 'class': 'mt-anim-pulse' });
-				if (spec.glow) dot.style.animationDelay = ((seq % 9) * 0.24) + 's';
-				seq++;
-				svg.appendChild(dot);
+				svg.appendChild(svgEl('circle', {
+					cx: CX + lvx, cy: CY + lvy, r: spec.r, fill: spec.color
+				}));
 			});
 		});
 
-		// 左上角调制角标 (渐变胶囊，显示当前真实调制)
+		// 左上角调制标签
 		var label = mod || '16QAM';
-		var bw = 16 + label.length * 6.8;
-		svg.appendChild(svgEl('rect', { x: '12', y: '10', width: bw, height: '20', rx: '10', fill: 'url(#mtqam-badge)', opacity: '0.95' }));
-		var badge = svgEl('text', { x: 12 + bw / 2, y: '24', 'text-anchor': 'middle', fill: '#ffffff', 'font-size': '10', 'font-weight': 'bold', 'font-family': 'sans-serif' });
+		var bw = 16 + label.length * 6.6;
+		svg.appendChild(svgEl('rect', { x: '12', y: '10', width: bw, height: '20', rx: '4', fill: '#087cba' }));
+		var badge = svgEl('text', {
+			x: 12 + bw / 2, y: '23.5', 'text-anchor': 'middle',
+			fill: '#ffffff', 'font-size': '10', 'font-weight': '600', 'font-family': 'monospace'
+		});
 		badge.textContent = label;
 		svg.appendChild(badge);
 
@@ -561,13 +198,11 @@ var Mt5700 = (function () {
 	};
 
 	/*
-	 * MIMO 空间流图 (v2.41 重绘)
-	 * 与星座图共用 320×190 视窗、同款深空面板，保证样式对齐。
-	 * 状态表达：按下行码字数点亮对应数量的空间流 (基站 TX → 模组 RX)，
-	 * 流上叠加流动光点表示数据传输；未参与的天线位灰显，真实反映当前 MIMO 阶数。
+	 * MIMO 空间流图（仪表盘技术视图）
+	 * 与星座图共用 320×190 视窗、同款射频仪器面板底。
+	 * 按下行空间流阶数点亮对应通道（基站 TX → 模组 RX），未激活通道灰显。
 	 */
 	api.mimoSvg = function (rank) {
-		if (isMinimal()) return minimalMimoSvg(rank);
 		var W = 320, H = 190;
 		var svg = svgEl('svg', {
 			'class': 'mt-mimo-svg',
@@ -579,119 +214,74 @@ var Mt5700 = (function () {
 		var numRank = parseInt(rank, 10) || 4;
 		if (numRank < 1) numRank = 1;
 		if (numRank > 4) numRank = 4;
-		var streamColors = ['#8b5cf6', '#38bdf8', '#f472b6', '#34d399'];
+		var streamColors = ['#38bdf8', '#14b8a6', '#f59e0b', '#10b981'];
 
-		var defs = svgEl('defs');
-		defs.innerHTML =
-			'<radialGradient id="mtmimo-bg" cx="50%" cy="42%" r="82%">' +
-			'<stop offset="0%" stop-color="#2a2444"/>' +
-			'<stop offset="55%" stop-color="#171326"/>' +
-			'<stop offset="100%" stop-color="#0d0a18"/>' +
-			'</radialGradient>' +
-			'<linearGradient id="mtmimo-badge" x1="0" y1="0" x2="1" y2="1">' +
-			'<stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#f472b6"/>' +
-			'</linearGradient>';
-		svg.appendChild(defs);
+		// 射频仪器面板底
+		svg.appendChild(svgEl('rect', {
+			x: '1', y: '1', width: String(W - 2), height: String(H - 2), rx: '8',
+			fill: '#0f172a', stroke: '#334155', 'stroke-width': '1'
+		}));
 
-		// 与星座图同款深空面板底
-		svg.appendChild(svgEl('rect', { x: '2', y: '2', width: String(W - 4), height: String(H - 4), rx: '14', fill: 'url(#mtmimo-bg)', stroke: 'rgba(167, 139, 250, 0.28)', 'stroke-width': '1' }));
-
-		// 列标题: 基站发射 / 模组接收
-		var ht = svgEl('text', { x: '46', y: '30', 'text-anchor': 'middle', fill: '#94a3b8', 'font-size': '9', 'font-family': 'sans-serif', 'letter-spacing': '1' });
+		// 列标题
+		var ht = svgEl('text', { x: '46', y: '40', 'text-anchor': 'middle', fill: '#94a3b8', 'font-size': '9', 'font-family': 'sans-serif' });
 		ht.textContent = '基站 TX';
 		svg.appendChild(ht);
-		var hr = svgEl('text', { x: '274', y: '30', 'text-anchor': 'middle', fill: '#94a3b8', 'font-size': '9', 'font-family': 'sans-serif', 'letter-spacing': '1' });
+		var hr = svgEl('text', { x: '274', y: '40', 'text-anchor': 'middle', fill: '#94a3b8', 'font-size': '9', 'font-family': 'sans-serif' });
 		hr.textContent = '模组 RX';
 		svg.appendChild(hr);
 
-		// 4 个天线位，未激活的灰显 (真实反映参与复用的流数)
-		var antY = [56, 88, 120, 152];
+		// 4 个天线通道位
+		var antY = [60, 92, 124, 156];
 		for (var i = 0; i < 4; i++) {
 			var active = i < numRank;
-			var dotFill = active ? streamColors[i] : 'rgba(148, 163, 184, 0.30)';
-			var lineStroke = active ? streamColors[i] : 'rgba(148, 163, 184, 0.30)';
-			var txtFill = active ? '#cbd5e1' : '#475569';
+			var chColor = active ? streamColors[i] : 'rgba(148, 163, 184, 0.28)';
+			var txtFill = active ? '#cbd5e1' : '#64748b';
 
-			svg.appendChild(svgEl('line', { x1: '38', y1: antY[i], x2: '56', y2: antY[i], stroke: lineStroke, 'stroke-width': '2', 'stroke-linecap': 'round' }));
-			var tc = svgEl('circle', { cx: '44', cy: antY[i], r: active ? '4.5' : '3.2', fill: dotFill });
-			if (active) tc.setAttribute('class', 'mt-anim-pulse');
-			svg.appendChild(tc);
+			svg.appendChild(svgEl('line', { x1: '38', y1: antY[i], x2: '56', y2: antY[i], stroke: chColor, 'stroke-width': '2', 'stroke-linecap': 'round' }));
+			svg.appendChild(svgEl('circle', { cx: '44', cy: antY[i], r: active ? '4' : '3', fill: chColor }));
 			var tt = svgEl('text', { x: '22', y: antY[i] + 3.5, fill: txtFill, 'font-size': '8.5', 'font-family': 'monospace' });
 			tt.textContent = 'T' + (i + 1);
 			svg.appendChild(tt);
 
-			svg.appendChild(svgEl('line', { x1: '264', y1: antY[i], x2: '282', y2: antY[i], stroke: lineStroke, 'stroke-width': '2', 'stroke-linecap': 'round' }));
-			var rc = svgEl('circle', { cx: '276', cy: antY[i], r: active ? '4.5' : '3.2', fill: dotFill });
-			if (active) rc.setAttribute('class', 'mt-anim-pulse');
-			svg.appendChild(rc);
+			svg.appendChild(svgEl('line', { x1: '264', y1: antY[i], x2: '282', y2: antY[i], stroke: chColor, 'stroke-width': '2', 'stroke-linecap': 'round' }));
+			svg.appendChild(svgEl('circle', { cx: '276', cy: antY[i], r: active ? '4' : '3', fill: chColor }));
 			var rt = svgEl('text', { x: '289', y: antY[i] + 3.5, fill: txtFill, 'font-size': '8.5', 'font-family': 'monospace' });
 			rt.textContent = 'R' + (i + 1);
 			svg.appendChild(rt);
 		}
 
-		// 激活的空间流: 曲线 + 流动光点
+		// 激活的空间流通道
 		for (var s = 0; s < numRank; s++) {
 			var y = antY[s];
-			var d = 'M 56 ' + y + ' C 120 ' + (y - 18) + ', 200 ' + (y + 18) + ', 264 ' + y;
-			var path = svgEl('path', {
+			var d = 'M 56 ' + y + ' C 120 ' + (y - 14) + ', 200 ' + (y + 14) + ', 264 ' + y;
+			svg.appendChild(svgEl('path', {
 				d: d,
 				stroke: streamColors[s],
-				'stroke-width': '2.4',
+				'stroke-width': '2.2',
 				'stroke-linecap': 'round',
-				'stroke-dasharray': '7 5',
-				opacity: '0.9',
-				'class': 'mt-anim-stream'
-			});
-			path.setAttribute('id', 'mtmimo-path-' + s);
-			svg.appendChild(path);
-
-			/* 沿曲线流动的数据光点 (SMIL animateMotion) */
-			var fly = svgEl('circle', { r: '2.8', fill: '#ffffff', opacity: '0.95' });
-			var motion = svgEl('animateMotion', { dur: (2.1 + s * 0.4) + 's', repeatCount: 'indefinite' });
-			motion.appendChild(svgEl('mpath', { href: '#mtmimo-path-' + s }));
-			fly.appendChild(motion);
-			svg.appendChild(fly);
+				'stroke-dasharray': '6 4',
+				opacity: '0.9'
+			}));
 		}
 
-		// 左上角 Rank 角标 (与星座图角标同款式)
+		// 左上角 Rank 标签
 		var label = 'MIMO ' + numRank + '×' + numRank;
 		var bw = 16 + label.length * 6.4;
-		svg.appendChild(svgEl('rect', { x: '12', y: '10', width: bw, height: '20', rx: '10', fill: 'url(#mtmimo-badge)', opacity: '0.95' }));
-		var badge = svgEl('text', { x: 12 + bw / 2, y: '24', 'text-anchor': 'middle', fill: '#ffffff', 'font-size': '10', 'font-weight': 'bold', 'font-family': 'sans-serif' });
+		svg.appendChild(svgEl('rect', { x: '12', y: '10', width: bw, height: '20', rx: '4', fill: '#087cba' }));
+		var badge = svgEl('text', {
+			x: 12 + bw / 2, y: '23.5', 'text-anchor': 'middle',
+			fill: '#ffffff', 'font-size': '10', 'font-weight': '600', 'font-family': 'monospace'
+		});
 		badge.textContent = label;
 		svg.appendChild(badge);
 
 		return svg;
 	};
 
-	/*
-	 * 看板娘：保留头像本体（图片 + 悬浮动效），对话气泡功能已移除。
-	 * 之前的气泡会挤占英雄栏标题并在窄屏下遮挡内容，按需求不再提供。
-	 */
-	api.mascot = function () {
-		var wrap = E('div', { 'class': 'mt-mascot-speech-wrap' });
-
-		/* 极简模式：返回空容器，连 img 节点都不创建 —— 不发起 mascot.png 请求。
-		 * 普通模式下面这段原样保留，视觉零变化。 */
-		if (isMinimal()) return { el: wrap };
-
-		// 二次元蓝发猫耳看板娘头像图片，外圈带光环与悬浮动效
-		var avatar = E('div', { 'class': 'mt-mascot-avatar' });
-		var img = E('img', {
-			'class': 'mt-mascot-img',
-			'src': '/luci-static/resources/mt5700d/mascot.png?v=' + MT5700_CSS_VERSION,
-			'alt': '可可的看板娘'
-		});
-		avatar.appendChild(img);
-		wrap.appendChild(avatar);
-
-		return { el: wrap };
-	};
-
 	/* ================= 四格动态信号图标 (cellular signal) =================
 	 *
-	 * 移植自 cellular-signal-preview.html：状态由 data-state 属性驱动，
-	 * 颜色与动画全部交给 mt5700.css 的 .cellular[data-state=...] 规则。
+	 * 状态由 data-state 属性驱动，颜色与动画全部交给 mt5700.css 的
+	 * .cellular[data-state=...] 规则。
 	 *
 	 * 状态语义（与 CSS 一一对应，页面必须按真实数据选择，不得凭空指定）：
 	 *   none          无信号（0 格 + 斜杠）
@@ -712,7 +302,6 @@ var Mt5700 = (function () {
 		disconnected: '网络已断开', error: '网络连接错误'
 	};
 
-
 	api.cellularSignal = function () {
 		var wrap = E('span', {
 			'class': 'cellular',
@@ -721,72 +310,33 @@ var Mt5700 = (function () {
 			'aria-label': CELLULAR_LABELS.searching
 		});
 
-		/* 模式判断自包含：tests/cellular-icon-test.js 以源码切片方式单独求值本函数，
-		 * 其沙箱只有 document、没有模块级工具函数与 window，必须安全降级为普通模式。 */
-		var minimal = (function () {
-			try {
-				return !!(typeof window !== 'undefined' && window.AtUimode
-					&& typeof window.AtUimode.current === 'function'
-					&& window.AtUimode.current() === 'minimal');
-			} catch (e) { return false; }
-		})();
 		var svg = svgEl('svg', {
-			viewBox: minimal ? '0 0 24 24' : '0 0 32 32',
+			viewBox: '0 0 32 32',
 			xmlns: 'http://www.w3.org/2000/svg',
 			'aria-hidden': 'true'
 		});
 
-		if (minimal) {
-			/* 极简模式重绘：MD3 signal_cellular_4_bar 造型 —— 4 段递增的
-			 * 实心梯形/三角，24×24 viewBox。保留 .bar 类名与 setCellularState
-			 * 状态逻辑（业务不变），只换图元几何。 */
-			[
-				'M2 20 H6.5 V15.5 Z',
-				'M8 20 H12.5 V11 L8 15.5 Z',
-				'M14 20 H18.5 V6.5 L14 11 Z',
-				'M20 20 H22 V2 L20 4.5 Z'
-			].forEach(function (d) {
-				svg.appendChild(svgEl('path', { 'class': 'bar', d: d }));
-			});
-			var mSlash = svgEl('g', {
-				'class': 'overlay slash', fill: 'none', stroke: 'currentColor',
-				'stroke-width': '2', 'stroke-linecap': 'round'
-			});
-			mSlash.appendChild(svgEl('path', { d: 'M3 3 L21 21' }));
-			svg.appendChild(mSlash);
-			svg.appendChild(svgEl('circle', { 'class': 'overlay connecting-dot', cx: 20, cy: 4, r: 2.5, fill: 'currentColor' }));
-			var mErr = svgEl('g', { 'class': 'overlay error-mark' });
-			mErr.appendChild(svgEl('circle', { cx: 19, cy: 5, r: 5, fill: 'currentColor' }));
-			mErr.appendChild(svgEl('path', {
-				d: 'M19 2.5 V6 M19 8.5 V8.6',
-				style: 'stroke: var(--md-sys-color-on-error, #ffffff)',
-				'stroke-width': '1.6', 'stroke-linecap': 'round'
-			}));
-			svg.appendChild(mErr);
-		} else {
-			/* 普通模式：原 SVG 逐字保留 */
-			/* 四格信号柱（高度递增） */
-			[[3, 22, 5, 7], [10, 17, 5, 12], [17, 11, 5, 18], [24, 5, 5, 24]].forEach(function (b) {
-				svg.appendChild(svgEl('rect', { 'class': 'bar', x: b[0], y: b[1], width: b[2], height: b[3], rx: 1 }));
-			});
+		/* 四格信号柱（高度递增） */
+		[[3, 22, 5, 7], [10, 17, 5, 12], [17, 11, 5, 18], [24, 5, 5, 24]].forEach(function (b) {
+			svg.appendChild(svgEl('rect', { 'class': 'bar', x: b[0], y: b[1], width: b[2], height: b[3], rx: 1 }));
+		});
 
-			/* 无信号 / 已断开：斜杠 */
-			var slash = svgEl('g', {
-				'class': 'overlay slash', fill: 'none', stroke: 'currentColor',
-				'stroke-width': '2.4', 'stroke-linecap': 'round'
-			});
-			slash.appendChild(svgEl('path', { d: 'M5 5 L27 27' }));
-			svg.appendChild(slash);
+		/* 无信号 / 已断开：斜杠 */
+		var slash = svgEl('g', {
+			'class': 'overlay slash', fill: 'none', stroke: 'currentColor',
+			'stroke-width': '2.4', 'stroke-linecap': 'round'
+		});
+		slash.appendChild(svgEl('path', { d: 'M5 5 L27 27' }));
+		svg.appendChild(slash);
 
-			/* 连接中：右上角圆点 */
-			svg.appendChild(svgEl('circle', { 'class': 'overlay connecting-dot', cx: 26, cy: 5, r: 3, fill: 'currentColor' }));
+		/* 连接中：右上角圆点 */
+		svg.appendChild(svgEl('circle', { 'class': 'overlay connecting-dot', cx: 26, cy: 5, r: 3, fill: 'currentColor' }));
 
-			/* 错误：感叹号角标 */
-			var errMark = svgEl('g', { 'class': 'overlay error-mark' });
-			errMark.appendChild(svgEl('circle', { cx: 25, cy: 7, r: 6, fill: 'currentColor' }));
-			errMark.appendChild(svgEl('path', { d: 'M25 3.8 V7.5 M25 10 V10.1', stroke: '#ffffff', 'stroke-width': '1.6', 'stroke-linecap': 'round' }));
-			svg.appendChild(errMark);
-		}
+		/* 错误：感叹号角标 */
+		var errMark = svgEl('g', { 'class': 'overlay error-mark' });
+		errMark.appendChild(svgEl('circle', { cx: 25, cy: 7, r: 6, fill: 'currentColor' }));
+		errMark.appendChild(svgEl('path', { d: 'M25 3.8 V7.5 M25 10 V10.1', stroke: '#ffffff', 'stroke-width': '1.6', 'stroke-linecap': 'round' }));
+		svg.appendChild(errMark);
 
 		wrap.appendChild(svg);
 
@@ -810,29 +360,14 @@ var Mt5700 = (function () {
 
 	api.page = function (title, subtitle, pageKey, badgeText) {
 		var node = E('div', { 'class': 'mt5700-page' });
-
-		/* pageKey/badgeText 由各视图显式传入（路由映射见 menu.d）；
-		 * hero 参数先存起来：极简模式不创建 hero，切回普通模式时按原样重建。 */
 		node._heroArgs = { title: trText(title), subtitle: trText(subtitle), badge: trText(badgeText) };
 
-		/* 全局界面设置入口（齿轮按钮 → 模式面板）：挂在 document.body 右下角。
-		 * 1) 12 个视图的骨架都由 Mt5700.page 生成，这里调一次即可全页可用；
-		 * 2) mountSettings() 幂等，切页 / 重渲染不会重复插入节点；
-		 * 3) 入口不在 hero 内，极简模式不创建 hero 时照常可用；
-		 * 4) 固定定位不参与文档流，普通模式的栅格与宽度完全不受影响。 */
-		if (typeof window !== 'undefined' && window.AtUimode
-			&& typeof window.AtUimode.mountSettings === 'function') {
-			try { window.AtUimode.mountSettings(); } catch (e) { /* 入口失败不影响页面 */ }
-		}
-
+		var hero = buildHero(node._heroArgs);
 		var body = E('div', { 'class': 'mt5700-page-body' });
+		node.appendChild(hero);
 		node.appendChild(body);
+		node._hero = hero;
 		node._body = body;
-
-		/* hero 按模式创建/移除；bindMode() 有单例守卫，多页不会重复注册事件 */
-		bindMode();
-		syncHero(node);
-		syncMascots(node);
 
 		return node;
 	};
@@ -952,7 +487,6 @@ var Mt5700 = (function () {
 		return api.button(label, onClick, 'primary');
 	};
 
-
 	api.dangerButton = function (label, onClick) {
 		return api.button(label, onClick, 'danger');
 	};
@@ -967,7 +501,6 @@ var Mt5700 = (function () {
 		variant = variant || 'neutral';
 		return E('span', { 'class': 'mt5700-badge mt5700-badge-' + variant }, trText(text));
 	};
-
 
 	/* ================= 模态框 ================= */
 
@@ -991,8 +524,6 @@ var Mt5700 = (function () {
 		mask.addEventListener('click', function (e) {
 			if (e.target === mask && mask.parentNode) mask.parentNode.removeChild(mask);
 		});
-		/* 唯一新增：标记当前模式，弹窗业务逻辑与调用接口完全不变 */
-		decorate(mask);
 		document.body.appendChild(mask);
 		return mask;
 	};
@@ -1002,7 +533,6 @@ var Mt5700 = (function () {
 	api.toast = function (message, type) {
 		type = type || 'info';
 		var t = E('div', { 'class': 'mt5700-toast mt5700-toast-' + type }, trText(message));
-		decorate(t);
 		document.body.appendChild(t);
 		setTimeout(function () { t.classList.add('mt5700-toast-hide'); }, 3000);
 		setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 3500);
@@ -1017,57 +547,36 @@ var Mt5700 = (function () {
 
 	api.loading = function (text) {
 		var el = E('div', { 'class': 'mt5700-loading' });
-		var sp = E('div', { 'class': 'mt-anime-spinner-box' });
-		var minimal = isMinimal();
+		var sp = E('div', { 'class': 'mt5700-spinner-box' });
 		var svg = svgEl('svg', {
-			'class': 'mt-anime-spinner-svg mt-anim-spin',
-			viewBox: '0 0 50 50',
-			width: '38',
-			height: '38',
+			'class': 'mt5700-spinner-svg',
+			viewBox: '0 0 40 40',
+			width: '32',
+			height: '32',
 			fill: 'none',
 			xmlns: 'http://www.w3.org/2000/svg'
 		});
-		if (minimal) {
-			/* 极简模式重绘为 MD3 线性进度指示：单一轨道环 + 一段弧，
-			 * 颜色走 MD3 tokens，去掉光晕底环与粉色装饰点。 */
-			svg.appendChild(svgEl('circle', {
-				cx: '25', cy: '25', r: '20',
-				style: 'stroke: var(--md-sys-color-surface-container-highest, #e6e0e9)',
-				'stroke-width': '4'
-			}));
-			svg.appendChild(svgEl('path', {
-				d: 'M25 5 A20 20 0 0 1 45 25',
-				style: 'stroke: var(--md-sys-color-primary, #6750a4)',
-				'stroke-width': '4',
-				'stroke-linecap': 'round'
-			}));
-		} else {
-			/* 普通模式：原 SVG 逐字保留 */
-			svg.appendChild(svgEl('circle', {
-				cx: '25', cy: '25', r: '20',
-				stroke: 'rgba(167, 139, 250, 0.25)',
-				'stroke-width': '4'
-			}));
-			svg.appendChild(svgEl('path', {
-				d: 'M25 5 A20 20 0 0 1 45 25',
-				stroke: '#8b5cf6',
-				'stroke-width': '4',
-				'stroke-linecap': 'round'
-			}));
-			svg.appendChild(svgEl('circle', { cx: '25', cy: '5', r: '3.5', fill: '#f472b6' }));
-		}
+		svg.appendChild(svgEl('circle', {
+			cx: '20', cy: '20', r: '16',
+			style: 'stroke: var(--mt5700-border, #cbd5e1)',
+			'stroke-width': '3.2'
+		}));
+		svg.appendChild(svgEl('path', {
+			d: 'M20 4 A16 16 0 0 1 36 20',
+			style: 'stroke: var(--mt5700-accent, #087cba)',
+			'stroke-width': '3.2',
+			'stroke-linecap': 'round'
+		}));
 		sp.appendChild(svg);
 		el.appendChild(sp);
-		el.appendChild(E('div', { 'class': 'mt5700-loading-text' },
-			trText(text || (minimal ? '正在加载…' : '正在全力加载中喵~ ♡'))));
-		return decorate(el);
+		el.appendChild(E('div', { 'class': 'mt5700-loading-text' }, trText(text || '正在加载…')));
+		return el;
 	};
 
 	api.empty = function (text) {
 		var el = E('div', { 'class': 'mt5700-empty' });
-		el.appendChild(E('div', { 'class': 'mt5700-empty-text' },
-			trText(text || (isMinimal() ? '暂无数据' : '暂无数据喵~'))));
-		return decorate(el);
+		el.appendChild(E('div', { 'class': 'mt5700-empty-text' }, trText(text || '暂无数据')));
+		return el;
 	};
 
 	/* ================= 表格 ================= */
@@ -1190,7 +699,7 @@ var Mt5700 = (function () {
 	 *   badge —— 可选角标，如「推荐」「仅搜索」
 	 *
 	 * 返回值为容器元素，额外挂载：
-	 *   el.getValue()         取当前值
+	 *   el.getValue()          取当前值
 	 *   el.setValue(v, silent) 设当前值（silent=true 时不触发 onChange）
 	 *   el.setDisabled(v, off) 单项禁用（用于「含 LTE 时不允许 CS_ONLY」这类互斥约束）
 	 */
@@ -1285,7 +794,6 @@ var Mt5700 = (function () {
 		return box;
 	};
 
-
 	/* ================= 未保存更改（暂存 / 保存并应用 / 撤销） ================= */
 
 	/*
@@ -1372,11 +880,6 @@ var Mt5700 = (function () {
 			count: function () { return items.length; }
 		};
 	};
-
-	/* ================= 速率显示 (L3 浮动) ================= */
-
-	/* 模块求值即绑定一次模式钩子（由 modeBound 守卫，避免重复注册事件） */
-	bindMode();
 
 	return api;
 })();

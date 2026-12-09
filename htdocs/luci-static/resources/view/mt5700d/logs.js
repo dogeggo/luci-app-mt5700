@@ -596,23 +596,20 @@ return L.view.extend({
 
 		/* ---------------- 工具栏 ---------------- */
 
-		/* 下拉的外观用内联样式确保稳定生效，并契合 Soft Anime 紫色调调色板
-		 * （本页三处下拉共用；withFocus 为 true 时附加 focus/blur 高亮） */
-		function stylePurpleSelect(el, withFocus) {
+		/* 工具栏下拉外观：统一紧凑中性样式，遵循明暗主题变量（ES5 语法） */
+		function styleToolbarSelect(el, withFocus) {
 			if (!el) return;
 			var ARROW = "url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' "
-				+ "viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.75L6 8.25L9.5 4.75' fill='none' stroke='%238b5cf6' "
+				+ "viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.75L6 8.25L9.5 4.75' fill='none' stroke='%2364748b' "
 				+ "stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")";
-			var BG_CLOSED = 'rgba(139,92,246,0.08)';
-			var BG_HOVER = 'rgba(139,92,246,0.15)';
 			var base = {
 				'-webkit-appearance': 'none', '-moz-appearance': 'none', 'appearance': 'none',
-				'background': BG_CLOSED + ' ' + ARROW + ' no-repeat right 10px center',
+				'background-image': ARROW,
+				'background-repeat': 'no-repeat',
+				'background-position': 'right 10px center',
 				'background-size': '12px 12px',
-				'padding': '0 32px 0 14px',
-				'border': '1px solid rgba(139,92,246,0.28)',
-				'border-radius': '10px',
-				'color': '#8b5cf6',
+				'padding': '0 32px 0 12px',
+				'border-radius': '6px',
 				'font-weight': '500',
 				'font-size': '13px',
 				'height': '36px',
@@ -622,15 +619,13 @@ return L.view.extend({
 				'cursor': 'pointer'
 			};
 			Object.keys(base).forEach(function (k) { el.style.setProperty(k, base[k], 'important'); });
-			el.addEventListener('mouseenter', function () { el.style.setProperty('background-color', BG_HOVER, 'important'); });
-			el.addEventListener('mouseleave', function () { el.style.setProperty('background-color', BG_CLOSED, 'important'); });
 			if (withFocus) {
 				el.addEventListener('focus', function () {
-					el.style.setProperty('border-color', '#8b5cf6', 'important');
-					el.style.setProperty('box-shadow', '0 0 0 3px rgba(139,92,246,0.20)', 'important');
+					el.style.setProperty('border-color', 'var(--mt5700-accent, #087cba)', 'important');
+					el.style.setProperty('box-shadow', 'var(--mt5700-ring, 0 0 0 3px rgba(8, 124, 186, 0.18))', 'important');
 				});
 				el.addEventListener('blur', function () {
-					el.style.setProperty('border-color', 'rgba(139,92,246,0.28)', 'important');
+					el.style.removeProperty('border-color');
 					el.style.setProperty('box-shadow', 'none', 'important');
 				});
 			}
@@ -643,7 +638,7 @@ return L.view.extend({
 			{ label: '仅警告', value: 'WRN' },
 			{ label: '仅错误', value: 'ERR' }
 		], 'all');
-		stylePurpleSelect(levelSel, true);
+		styleToolbarSelect(levelSel, true);
 		levelSel.addEventListener('change', function () {
 			state.level = levelSel.value;
 			if (errWrnChk.checked) {
@@ -673,7 +668,7 @@ return L.view.extend({
 			{ label: SRC_LABEL.syslog, value: 'syslog' },
 			{ label: SRC_LABEL.file, value: 'file' }
 		], 'all');
-		stylePurpleSelect(srcSel);
+		styleToolbarSelect(srcSel);
 		srcSel.addEventListener('change', function () { state.source = srcSel.value; renderList(); });
 
 		/* 条数上限下拉 */
@@ -683,7 +678,7 @@ return L.view.extend({
 			{ label: '最新 800 条', value: '800' },
 			{ label: '全部', value: '0' }
 		], '400');
-		stylePurpleSelect(limitSel);
+		styleToolbarSelect(limitSel);
 		limitSel.addEventListener('change', function () { state.limit = Number(limitSel.value); renderList(); });
 
 		var searchInput = Mt5700.input('text', '按关键词过滤，如 拨号 / eth2 / 警告', '');

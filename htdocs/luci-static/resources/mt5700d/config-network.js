@@ -8,8 +8,8 @@
 /* global L, E, Mt5700, MtConfigCommon */
 
 /*
- * 配置模块：默认 DNS 下发 + 定时锁频总开关 + 界面壁纸。
- * 这些是「网络与外观」类配置，独立成模块，与连接/通知解耦。
+ * 配置模块：默认 DNS 下发 + 定时锁频总开关。
+ * 独立成模块，与连接/通知解耦。
  */
 var MtConfigNetwork = (function () {
 	var C = MtConfigCommon;
@@ -51,15 +51,10 @@ var MtConfigNetwork = (function () {
 		bodyEl.appendChild(Mt5700.formGroup('启用定时锁频', sched.wrap,
 			'总开关；具体时段与频段在「定时锁频」页面编排。'));
 
-		bodyEl.appendChild(E('div', { 'class': 'mt5700-cfg-title' }, '界面'));
-		var wallpaper = C.mkCheck();
-		bodyEl.appendChild(Mt5700.formGroup('显示全局壁纸', wallpaper.wrap,
-			'三角网格壁纸 + 随机角色立绘。保存后刷新页面生效。后端不读此项。'));
-
 		function snap() {
 			return [
 				dnsEnable.input.checked, v4a.value, v4b.value, v6a.value, v6b.value,
-				dnsExcl.input.checked, sched.input.checked, wallpaper.input.checked
+				dnsExcl.input.checked, sched.input.checked
 			].join('\u0001');
 		}
 		function load() {
@@ -70,7 +65,6 @@ var MtConfigNetwork = (function () {
 			v6b.value = String(C.get('dns_v6_2', DNS_DEFAULTS.v6_2));
 			dnsExcl.input.checked = C.get('dns_exclusive', '1') !== '0';
 			sched.input.checked = C.get('schedule_enabled', '0') === '1';
-			wallpaper.input.checked = C.get('wallpaper_enabled', '1') !== '0';
 			baseline = snap();
 		}
 		function validate() { return null; }
@@ -83,7 +77,6 @@ var MtConfigNetwork = (function () {
 			set('dns_v6_2', v6b.value.trim());
 			set('dns_exclusive', dnsExcl.input.checked ? '1' : '0');
 			set('schedule_enabled', sched.input.checked ? '1' : '0');
-			set('wallpaper_enabled', wallpaper.input.checked ? '1' : '0');
 		}
 		return {
 			load: load, validate: validate, save: save,
@@ -94,9 +87,9 @@ var MtConfigNetwork = (function () {
 	return {
 		meta: {
 			key: 'network',
-			title: '网络与界面',
+			title: '网络与定时',
 			icon: 'op-network',
-			desc: '默认 DNS 下发、定时锁频总开关与全局壁纸'
+			desc: '默认 DNS 下发与定时锁频总开关'
 		},
 		build: build
 	};

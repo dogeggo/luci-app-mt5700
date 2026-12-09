@@ -39,7 +39,7 @@
 
 | 属性 | 内容与说明 |
 | :--- | :--- |
-| **覆盖范围** | `Makefile`、`src/`（Rust / Tokio 后端）、`root/`、`htdocs/`（`mt5700d/mascot.png` 与 `mt5700d/bg/character-*.webp` 除外）、`po/`、`scripts/`、`tests/`，以及 `docs/` 中的原创文字 |
+| **覆盖范围** | `Makefile`、`src/`（Rust / Tokio 后端）、`root/`、`htdocs/`（已移除全部第三方角色图片，现均为项目自有代码与原创线性 SVG 图标）、`po/`、`scripts/`、`tests/`，以及 `docs/` 中的原创文字 |
 | **开源许可证** | GNU General Public License v3.0 only |
 | **SPDX 标识** | `GPL-3.0-only`（依据：根目录 `LICENSE` 为 GPLv3 全文；源码头未声明「or any later version」，按 GPLv3 第 14 条锁定为 v3.0） |
 | **版权所属** | `Copyright (C) 2026 LianXia233` |
@@ -51,8 +51,11 @@
 
 ## 2. 角色素材（不在 GPL-3.0-only 范围内）
 
+> [!NOTE]
+> **软件包已清理**：所有随固件打包的二次元角色素材（原 `htdocs/luci-static/resources/mt5700d/mascot.png`、`bg/character-*.webp`、`avatar-recv.png`、`avatar-sent.png`）已从 `htdocs/` 物理删除，因此 OpenWrt 软件包（IPK/APK）不再包含上述角色图片，亦不再打包 `ARTWORK-NOTICE.txt`。目前仓库内仅 `docs/images/` 目录仍保留文档站/历史截图所用素材（不随固件分发）。以下继续保留完整权利归属与历史指纹记录以供审计核验。
+
 > [!CAUTION]
-> **权属风险警示**：仓库内的角色形象来自**两部不同作品**，权属各自独立。此前将四张 PC / 移动端背景图一并归入《异环》薄荷属于**错误归属**，已于 2026-11-12 按画面特征与官方资料重新识别并更正。两组素材**均不适用**项目自身的 `GPL-3.0-only`，也**未取得权利人书面授权**。
+> **权属风险警示**：仓库历史及 `docs/images/` 中曾引用或保留的角色形象来自**两部不同作品**，权属各自独立。两组素材**均不适用**项目自身的 `GPL-3.0-only`，也**未取得权利人书面授权**。
 
 ### 2.1 权利归属
 
@@ -86,15 +89,15 @@
 
 四张 WebP 均为**静态单帧**（非动图），`pc` 与 `mobile` 是同一插画的不同裁切，`dark` / `light` 分别对应普拉娜 / 阿罗娜。以下 SHA-256 取自主分支 `v1.32.9` 的实际文件。
 
-| 文件路径 | 尺寸 / 格式 | 角色设定 / 界面用途 | SHA-256（前 16 位） |
+| 文件路径 | 尺寸 / 格式 | 角色设定 / 当前状态 | SHA-256（前 16 位） |
 | :--- | :--- | :--- | :---: |
-| `htdocs/luci-static/resources/mt5700d/bg/character-pc-dark.webp` | 1000×1000，WebP 单帧，98,340 B | 普拉娜 · 普通模式桌面深色背景 | `8c5bd7aa2f53bf52` |
-| `htdocs/luci-static/resources/mt5700d/bg/character-pc-light.webp` | 1000×1000，WebP 单帧，106,368 B | 阿罗娜 · 普通模式桌面浅色背景 | `91f5831319570014` |
-| `htdocs/luci-static/resources/mt5700d/bg/character-mobile-dark.webp` | 840×1120，WebP 单帧，87,770 B | 普拉娜 · 普通模式移动端深色背景 | `fc4aa644dcf5ab78` |
-| `htdocs/luci-static/resources/mt5700d/bg/character-mobile-light.webp` | 840×1120，WebP 单帧，93,070 B | 阿罗娜 · 普通模式移动端浅色背景 | `4d820a655c2cfed2` |
-| `htdocs/luci-static/resources/mt5700d/mascot.png` | 320×320，PNG RGBA，162,214 B | 薄荷 · 英雄卡片圆形头像 | `b3b74e811f954d71` |
-| `docs/images/mascot.png` | 320×320，PNG RGBA | 上者的文档站副本（同一文件） | `b3b74e811f954d71` |
-| `docs/images/*.png` | 界面截图 | README 与 Release 说明中的界面展示（含上述角色形象） | 随截图更新 |
+| `htdocs/luci-static/resources/mt5700d/bg/character-pc-dark.webp` | 1000×1000，WebP 单帧，98,340 B | 普拉娜 · **已从 `htdocs/` 与软件包移除** | `8c5bd7aa2f53bf52` |
+| `htdocs/luci-static/resources/mt5700d/bg/character-pc-light.webp` | 1000×1000，WebP 单帧，106,368 B | 阿罗娜 · **已从 `htdocs/` 与软件包移除** | `91f5831319570014` |
+| `htdocs/luci-static/resources/mt5700d/bg/character-mobile-dark.webp` | 840×1120，WebP 单帧，87,770 B | 普拉娜 · **已从 `htdocs/` 与软件包移除** | `fc4aa644dcf5ab78` |
+| `htdocs/luci-static/resources/mt5700d/bg/character-mobile-light.webp` | 840×1120，WebP 单帧，93,070 B | 阿罗娜 · **已从 `htdocs/` 与软件包移除** | `4d820a655c2cfed2` |
+| `htdocs/luci-static/resources/mt5700d/mascot.png` | 320×320，PNG RGBA，162,214 B | 薄荷 · **已从 `htdocs/` 与软件包移除** | `b3b74e811f954d71` |
+| `docs/images/mascot.png` | 320×320，PNG RGBA | 文档站副本（仅存在于仓库 `docs/`，不随固件打包） | `b3b74e811f954d71` |
+| `docs/images/*.png` | 界面截图 | README 与 Release 历史展示截图（不随固件打包） | 随截图更新 |
 
 完整 SHA-256 校验和（便于权利人核验与比对去重）：
 
@@ -118,7 +121,7 @@ mascot.png                  b3b74e811f954d7126c161944348af6653a05136c3bb3f701802
 - 本仓库未取得上述两组角色素材的书面授权，也未留存可核验的官方开放许可；本项目对素材的说明、署名或非商业使用声明均不构成权利人的授权。
 - 不应将当前状态理解为已获准进行非商业使用、再分发、二次创作或模型训练。素材是否可继续公开展示及随固件分发，仍存在未解决的权利风险。
 - 深色 / 浅色背景分别使用了两个不同角色，且图稿为二次创作，权利链比单一官方素材更复杂：需分别向作品权利人与（如可查明的）绘师核实。
-- 在取得可核验授权前，素材仍存在被权利人主张侵权的风险。按维护者决定，本仓库当前**保留**素材在界面与安装包内作装饰用途；这是一项产品决策，不构成权利人的授权。安装包会附带 `/usr/share/licenses/luci-app-mt5700/ARTWORK-NOTICE.txt` 说明权利归属与无授权状态；若权利人提出异议，将及时移除或替换。
+- 插件运行界面与 OpenWrt 安装包（`htdocs/` 与 `root/`）已完全移除上述角色图片素材及 `ARTWORK-NOTICE.txt`；现仅仓库 `docs/images/` 仍保留历史展示截图与文档站副本（不随固件分发）。在取得可核验授权前，仓库 `docs/` 中留存的副本仍存在权利风险；若权利人提出异议，将及时移除或替换。
 
 ---
 
@@ -189,3 +192,4 @@ cargo-deny 会依据依赖元数据和配置检查许可证表达式与来源；
 | **2026-10-20** | **初版**：建立代码 / 角色素材 / 商标三段式清单，补充素材指纹与来源说明 |
 | **2026-11-12** | 增加 Rust / Node.js 依赖许可证审计入口、自动报告及分发审查边界 |
 | **2026-11-12** | 重新识别并更正四张 PC / 移动端角色背景图的归属：《蔚蓝档案》阿罗娜（浅色）/ 普拉娜（深色），权利人 NEXON Games Co., Ltd. 与 Yostar, Inc.；与《异环》薄荷头像拆为两组，补齐逐文件尺寸、SHA-256 与识别依据，并记录更正前的错误归属 |
+| **2026-12-10** | LuCI 插件全页面重构为现代 OpenWrt 网络控制台风格：从 `htdocs/` 与固件安装包彻底移除 `mascot.png`、`bg/character-*.webp`、`avatar-recv/sent.png` 及 `ARTWORK-NOTICE.txt`，仅保留 `docs/images/` 历史文档副本（不随软件包分发）并同步更新本声明 |

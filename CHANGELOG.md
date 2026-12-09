@@ -53,6 +53,7 @@
 
 | 版本 | 发布日期 | 分类 | 主要改进与变更摘要 |
 | :--- | :---: | :--- | :--- |
+| 未发布 | 2026-12-10 | `🎨 界面` `♻️ 重构` | **全页面视觉重构为现代 OpenWrt 网络控制台风格（彻底移除二次元元素）**：重构全部 12 个 LuCI 视图、`mt5700.js`、`icons.js`、`config-drawer.js`、`config-network.js` 与 `mt5700.css` / `at.css` / `global.css`；采用简洁中性实心卡片与 OpenWrt 技术蓝（亮 `#087cba` / 暗 `#38bdf8`）主色，自动跟随 LuCI 明暗主题，彻底移除紫粉渐变、毛玻璃 `backdrop-filter`、看板娘头像、角色立绘壁纸、三角网格壁纸、软萌文案及 Q 版短信头像（改用内置线性 SVG 图标徽章）；同步收敛双 UI 模式切换器（删除 `uimode.js`、`md3.css` 与双套重复图标目录，统一为单套 71 个原创线性 SVG 图标库），物理清理 `htdocs/` 下全部角色图片及安装包 `ARTWORK-NOTICE.txt`，递增三张样式表缓存版本戳（`MT5700_CSS_VERSION` → `3.0.0`、`AT_CSS_VERSION` → `2.0.0`、`GLOBAL_CSS_VERSION` → `1.1.0`），并更新 i18n、第三方声明与回归测试 |
 | 未发布 | 2026-11-27 | `🎨 界面` `♻️ 重构` | **重构 GitHub Pages 文档站（`docs/`）**：剥离 `cdn.tailwindcss.com` 运行时编译依赖，拆分为独立 `docs/index.html` + `docs/assets/style.css` + `docs/assets/app.js`；补齐站内日间/夜间模式一键切换、外观透光度调节与纯享壁纸模式；交互控制台更新为真实 MT5700M 9 条高频只读 AT 指令、HiDPI 速率波形、7 通道点击高亮、扫频/短信页内弹窗（替代 `alert`/`prompt`）；实机图赏支持分类筛选与键盘 Lightbox 浏览；下载矩阵补齐 `aarch64_generic` 并修正 Debian 链接指向 `debian-v1.32.13` |
 
 ---

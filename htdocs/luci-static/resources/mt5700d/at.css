@@ -1,56 +1,66 @@
 /* ==========================================================================
-   mt5700d LuCI 前端公共组件样式 — 现代 OpenWrt 网络控制台风格
+   mt5700d LuCI 前端公共组件样式 — 对齐 mihomo-manager 控制台视觉系统 v2.1.0
    覆盖：字段 / 按钮 / 弹窗 / 自动刷新条 / 夜间模式
    ========================================================================== */
 
 /* ---------- CSS 变量 ---------- */
 :root {
-	--at-bg-surface: #ffffff;
-	--at-bg-surface-hover: #f8fafc;
-	--at-bg-subtle: #f1f5f9;
-	--at-bg-glass: #ffffff;
-	--at-bg-glass-hover: #f8fafc;
-	--at-border-glass: #cbd5e1;
-	--at-border-subtle: #d8e2ec;
-	--at-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-	--at-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-	--at-shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+	--at-bg-surface: var(--surface-color, #ffffff);
+	--at-bg-surface-hover: var(--surface-muted, #f6f8fc);
+	--at-bg-subtle: var(--surface-muted, #f6f8fc);
+	--at-bg-glass: var(--surface-color, #ffffff);
+	--at-bg-glass-hover: var(--surface-muted, #f6f8fc);
+	--at-input-bg: var(--input-bg, #ffffff);
+	--at-border-glass: var(--border-color, #e2e8f0);
+	--at-border-subtle: var(--border-strong, #cbd5e1);
+	--at-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+	--at-shadow-md: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.04);
+	--at-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.16);
 	--at-shadow-inset: none;
-	--at-accent: #087cba;
-	--at-accent-hover: #0369a1;
-	--at-text: #0f172a;
-	--at-text-secondary: #475569;
+	--at-accent: var(--primary, #5e72e4);
+	--at-accent-solid: var(--primary, #5e72e4);
+	--at-on-accent: #ffffff;
+	--at-accent-soft: rgba(94, 114, 228, 0.11);
+	--at-accent-hover: var(--primary, #5e72e4);
+	--at-danger-solid: #dc2626;
+	--at-text: var(--text-strong, #0f172a);
+	--at-text-secondary: var(--muted-text, #64748b);
 	--at-radius: 8px;
 }
 
 html.at-dark {
-	--at-bg-surface: #161e2e;
-	--at-bg-surface-hover: #1e293b;
-	--at-bg-subtle: #1e293b;
-	--at-bg-glass: #161e2e;
-	--at-bg-glass-hover: #1e293b;
-	--at-border-glass: #334155;
-	--at-border-subtle: #2a364d;
-	--at-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-	--at-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
-	--at-shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.5);
+	--at-bg-surface: var(--surface-color, #252526);
+	--at-bg-surface-hover: var(--surface-muted, #2d2d30);
+	--at-bg-subtle: var(--surface-muted, #2d2d30);
+	--at-bg-glass: var(--surface-raised, #333336);
+	--at-bg-glass-hover: var(--surface-muted, #2d2d30);
+	--at-input-bg: var(--input-bg, #1e1e20);
+	--at-border-glass: var(--border-color, #3c3c40);
+	--at-border-subtle: var(--border-strong, #52525b);
+	--at-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.24);
+	--at-shadow-md: 0 2px 10px rgba(0, 0, 0, 0.28);
+	--at-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.52);
 	--at-shadow-inset: none;
-	--at-accent: #38bdf8;
-	--at-accent-hover: #7dd3fc;
-	--at-text: #e2e8f0;
-	--at-text-secondary: #94a3b8;
+	--at-accent: var(--dark-link-color, #8fa4ff);
+	--at-accent-solid: var(--dark-primary, #5a6cc5);
+	--at-on-accent: var(--dark-on-primary, #ffffff);
+	--at-accent-soft: rgba(143, 164, 255, 0.15);
+	--at-accent-hover: var(--dark-link-color, #8fa4ff);
+	--at-danger-solid: var(--danger-bg, #c73850);
+	--at-text: var(--text-strong, #f4f4f5);
+	--at-text-secondary: var(--muted-text, #a1a1aa);
 }
 
 /* ---------- 字段 ---------- */
 .at-field {
 	display: flex;
 	align-items: flex-start;
-	margin-bottom: 12px;
+	margin-bottom: 14px;
 }
 
 .at-field-label {
 	flex: 0 0 170px;
-	padding-top: 7px;
+	padding-top: 8px;
 	font-weight: 600;
 	color: var(--at-text);
 	font-size: 13px;
@@ -69,15 +79,15 @@ html.at-dark {
 	width: 100%;
 	max-width: 440px;
 	box-sizing: border-box;
-	height: 36px;
-	padding: 0 12px;
+	min-height: 38px;
+	padding: 8px 12px;
 	border: 1px solid var(--at-border-subtle);
-	border-radius: 6px;
-	background: var(--at-bg-surface);
+	border-radius: var(--at-radius);
+	background: var(--at-input-bg);
 	color: var(--at-text);
-	font-size: 13px;
+	font-size: 13.5px;
 	line-height: normal;
-	box-shadow: var(--at-shadow-sm);
+	box-shadow: none;
 	transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -88,7 +98,7 @@ html.at-dark {
 .at-field-control input[type="password"]:focus,
 .at-field-control select:focus {
 	border-color: var(--at-accent);
-	box-shadow: 0 0 0 3px rgba(8, 124, 186, 0.18);
+	box-shadow: 0 0 0 3px var(--at-accent-soft);
 	outline: none;
 }
 
@@ -96,6 +106,7 @@ html.at-dark {
 	color: var(--at-text-secondary);
 	font-size: 12px;
 	margin-top: 4px;
+	line-height: 1.5;
 }
 
 /* ---------- 按钮 ---------- */
@@ -103,62 +114,70 @@ html.at-dark {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 6px;
+	gap: 7px;
+	min-height: 36px;
 	padding: 7px 14px;
-	border-radius: 6px;
+	border-radius: var(--at-radius);
 	border: 1px solid var(--at-border-subtle);
 	background: var(--at-bg-surface);
 	color: var(--at-text);
 	font-size: 13px;
 	font-weight: 600;
 	cursor: pointer;
-	line-height: 1.4;
+	line-height: 1.3;
 	box-shadow: var(--at-shadow-sm);
-	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease;
 }
 
-.at-btn:hover {
+.at-btn:hover:not(:disabled) {
 	background: var(--at-bg-surface-hover);
 	border-color: var(--at-accent);
 	color: var(--at-accent);
+	transform: translateY(-1px);
 }
 
-.at-btn:active {
-	background: var(--at-bg-subtle);
+.at-btn:active:not(:disabled) {
+	transform: translateY(0);
 }
 
 .at-btn:disabled {
-	opacity: 0.55;
+	opacity: 0.48;
 	cursor: not-allowed;
+	box-shadow: none;
 }
 
 .at-btn-primary {
-	background: #087cba;
-	border-color: #087cba;
-	color: #ffffff;
+	background: var(--at-accent-solid);
+	border-color: var(--at-accent-solid);
+	color: var(--at-on-accent);
+	box-shadow: 0 2px 6px rgba(94, 114, 228, 0.22);
 }
 
-.at-btn-primary:hover {
-	background: #0369a1;
-	border-color: #0369a1;
-	color: #ffffff;
+.at-btn-primary:hover:not(:disabled) {
+	background: var(--at-accent-solid);
+	border-color: var(--at-accent-solid);
+	color: var(--at-on-accent);
+	filter: brightness(1.06);
+	box-shadow: 0 4px 12px rgba(94, 114, 228, 0.28);
 }
 
 .at-btn-danger {
-	background: #dc2626;
-	border-color: #dc2626;
+	background: var(--at-danger-solid);
+	border-color: var(--at-danger-solid);
 	color: #ffffff;
+	box-shadow: 0 2px 6px rgba(220, 38, 38, 0.18);
 }
 
-.at-btn-danger:hover {
-	background: #b91c1c;
-	border-color: #b91c1c;
+.at-btn-danger:hover:not(:disabled) {
+	background: var(--at-danger-solid);
+	border-color: var(--at-danger-solid);
 	color: #ffffff;
+	filter: brightness(1.06);
 }
 
 .at-btn-action {
 	background: var(--at-bg-subtle);
-	border-color: var(--at-border-subtle);
+	border-color: var(--at-border-glass);
 }
 
 .at-btn-neutral {
@@ -179,11 +198,11 @@ html.at-dark {
 }
 
 .at-modal {
-	background: var(--at-bg-surface);
+	background: var(--at-bg-glass);
 	border: 1px solid var(--at-border-glass);
-	border-radius: 10px;
+	border-radius: 12px;
 	width: 100%;
-	max-width: 440px;
+	max-width: 460px;
 	max-height: 85vh;
 	overflow-y: auto;
 	padding: 20px 22px;
@@ -205,7 +224,7 @@ html.at-dark {
 .at-modal-actions {
 	display: flex;
 	justify-content: flex-end;
-	gap: 8px;
+	gap: 10px;
 	margin-top: 18px;
 }
 
@@ -242,7 +261,7 @@ html.at-dark {
 @media (max-width: 768px) {
 	.at-field {
 		flex-direction: column;
-		gap: 4px;
+		gap: 5px;
 	}
 	.at-field-label {
 		flex: none;
@@ -279,47 +298,48 @@ html.at-dark .at-field-control input[type="text"],
 html.at-dark .at-field-control input[type="number"],
 html.at-dark .at-field-control input[type="password"],
 html.at-dark .at-field-control select {
-	background: #0f172a;
+	background: var(--at-input-bg);
 	color: var(--at-text);
-	border-color: #334155;
+	border-color: var(--at-border-subtle);
 }
 
 html.at-dark .at-btn {
-	background: #1e293b;
+	background: var(--at-bg-surface);
 	color: var(--at-text);
-	border-color: #334155;
+	border-color: var(--at-border-subtle);
 }
 
-html.at-dark .at-btn:hover {
-	background: #273549;
-	border-color: #38bdf8;
-	color: #38bdf8;
+html.at-dark .at-btn:hover:not(:disabled) {
+	background: var(--at-bg-surface-hover);
+	border-color: var(--at-accent);
+	color: var(--at-accent);
 }
 
 html.at-dark .at-btn-primary {
-	background: #0284c7;
-	border-color: #0284c7;
-	color: #ffffff;
+	background: var(--at-accent-solid);
+	border-color: var(--at-accent-solid);
+	color: var(--at-on-accent);
 }
 
-html.at-dark .at-btn-primary:hover {
-	background: #0369a1;
-	border-color: #0369a1;
-	color: #ffffff;
+html.at-dark .at-btn-primary:hover:not(:disabled) {
+	background: var(--at-accent-solid);
+	border-color: var(--at-accent-solid);
+	color: var(--at-on-accent);
+	filter: brightness(1.08);
 }
 
 html.at-dark .at-btn-danger {
-	background: #dc2626;
-	border-color: #dc2626;
+	background: var(--at-danger-solid);
+	border-color: var(--at-danger-solid);
 	color: #ffffff;
 }
 
 html.at-dark .at-btn-action {
-	background: #1e293b;
+	background: var(--at-bg-subtle);
 }
 
 html.at-dark .at-btn-neutral {
-	background: #161e2e;
+	background: var(--at-bg-surface);
 }
 
 /* ---------- 全局提示条 ----------

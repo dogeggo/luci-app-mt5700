@@ -1,5 +1,5 @@
 /* ==========================================================================
-   mt5700d 全局视觉修订层（global.css）
+   mt5700d 全局视觉修订层（global.css）v1.2.0
    --------------------------------------------------------------------------
    本文件由 mt5700d/mt5700.js 注入 —— 插件所有页面都会 require mt5700，
    因此放在这里的规则对 12 个页面一视同仁，不需要各页各自引入。
@@ -19,21 +19,21 @@
    ========================================================================== */
 
 :root {
-  --mt5700-modal-ink: #0f172a;
-  --mt5700-modal-ink-soft: #334155;
-  --mt5700-modal-ink-hint: #475569;
-  --mt5700-modal-ghost-ink: #0369a1;
-  --mt5700-modal-link-ink: #087cba;
-  --mt5700-modal-placeholder: #64748b;
+  --mt5700-modal-ink: var(--text-strong, #0f172a);
+  --mt5700-modal-ink-soft: var(--text-color, #334155);
+  --mt5700-modal-ink-hint: var(--muted-text, #64748b);
+  --mt5700-modal-ghost-ink: var(--text-color, #334155);
+  --mt5700-modal-link-ink: var(--primary, #5e72e4);
+  --mt5700-modal-placeholder: var(--muted-text, #64748b);
 }
 
 html.at-dark, .at-dark {
-  --mt5700-modal-ink: #f1f5f9;
-  --mt5700-modal-ink-soft: #cbd5e1;
-  --mt5700-modal-ink-hint: #94a3b8;
-  --mt5700-modal-ghost-ink: #7dd3fc;
-  --mt5700-modal-link-ink: #38bdf8;
-  --mt5700-modal-placeholder: #94a3b8;
+  --mt5700-modal-ink: var(--text-strong, #f4f4f5);
+  --mt5700-modal-ink-soft: var(--text-color, #d4d4d8);
+  --mt5700-modal-ink-hint: var(--muted-text, #a1a1aa);
+  --mt5700-modal-ghost-ink: var(--text-color, #d4d4d8);
+  --mt5700-modal-link-ink: var(--dark-link-color, #8fa4ff);
+  --mt5700-modal-placeholder: var(--muted-text, #a1a1aa);
 }
 
 /* ---------- 标题 ---------- */
@@ -111,12 +111,12 @@ html.at-dark, .at-dark {
 	width: min(720px, calc(100vw - 24px)) !important;
 	max-width: calc(100vw - 24px) !important;
 	z-index: 9000;
-	padding: 10px 34px 10px 14px !important;
-	border: 1px solid #f59e0b !important;
-	border-left: 4px solid #d97706 !important;
-	border-radius: 8px !important;
-	background: var(--at-bg-surface, var(--mt5700-bg-card, #ffffff)) !important;
-	color: var(--at-text, var(--mt5700-text, #0f172a)) !important;
+	padding: 11px 36px 11px 16px !important;
+	border: 1px solid rgba(245, 158, 11, 0.35) !important;
+	border-left: 3px solid #b45309 !important;
+	border-radius: 10px !important;
+	background: var(--mt5700-float-bg, var(--surface-raised, #ffffff)) !important;
+	color: var(--mt5700-text-strong, var(--text-strong, #0f172a)) !important;
 	font-size: 13px;
 	line-height: 1.55;
 	text-align: left;
@@ -129,40 +129,40 @@ html.at-dark, .at-dark {
 	position: absolute;
 	top: 6px;
 	right: 6px;
-	width: 22px;
-	height: 22px;
+	width: 24px;
+	height: 24px;
 	padding: 0;
 	border: 0;
-	border-radius: 4px;
+	border-radius: 6px;
 	background: transparent;
 	color: inherit;
-	opacity: 0.6;
+	opacity: 0.65;
 	font-size: 16px;
 	line-height: 1;
 	cursor: pointer;
 }
-.mt5700-float-notice-x:hover { opacity: 1; background: rgba(100, 116, 139, 0.15); }
+.mt5700-float-notice-x:hover { opacity: 1; background: rgba(148, 163, 184, 0.16); }
 @keyframes mt5700-notice-drop {
 	from { opacity: 0; transform: translate(-50%, -8px); }
 	to { opacity: 1; transform: translate(-50%, 0); }
 }
 html.at-dark .mt5700-float-notice {
-	background: #1a2335 !important;
-	border-color: rgba(245, 158, 11, 0.55) !important;
-	border-left-color: #f59e0b !important;
-	color: #f1f5f9 !important;
-	box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+	background: var(--surface-raised, #333336) !important;
+	border-color: rgba(251, 191, 36, 0.36) !important;
+	border-left-color: #fbbf24 !important;
+	color: var(--text-strong, #f4f4f5) !important;
+	box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
 }
 html.at-dark .mt5700-float-notice > strong { color: #fbbf24; }
 @media (max-width: 640px) {
 	.mt5700-float-notice {
 		width: calc(100vw - 16px) !important;
 		max-width: calc(100vw - 16px) !important;
-		padding: 9px 30px 9px 12px !important;
-		border-radius: 6px !important;
+		padding: 10px 32px 10px 12px !important;
+		border-radius: 8px !important;
 		font-size: 12.5px;
 	}
-	.mt5700-float-notice-x { top: 4px; right: 4px; }
+	.mt5700-float-notice-x { top: 5px; right: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
 	.mt5700-float-notice { animation: none; }

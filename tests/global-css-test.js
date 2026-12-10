@@ -129,8 +129,8 @@ check('service.js 接入统一启动入口（提示条全页一致）',
 	});
 	check('暗色覆盖 ' + norm(sel), hasDark, '缺 .at-dark 规则');
 });
-check('暗色 --mt5700-text-muted 已提亮到 #8fa3b8',
-	/at-dark[\s\S]{0,900}--mt5700-text-muted:\s*#8fa3b8/i.test(mtCss));
+check('暗色 --mt5700-text-muted 已提亮到高对比浅灰（#a1a1aa）',
+	/at-dark[\s\S]{0,1200}--mt5700-text-muted:\s*(?:var\([^,]+,\s*)?#a1a1aa/i.test(mtCss));
 /* 视图注入的局部样式同样要有暗色分支（这些出过问题） */
 [['modem_settings.js', '.mt-sys-srv-note'], ['modem_settings.js', '.mt5700-btn-warn'],
  ['modem_settings.js', '.mt5700-radio-card-badge'], ['dial.js', '.mt-pdp-cid']].forEach(function (pair) {

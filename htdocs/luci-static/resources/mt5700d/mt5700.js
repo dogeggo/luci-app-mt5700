@@ -14,14 +14,14 @@
  */
 
 // 注入样式
-// 2.46.12 → 3.0.0：重构为现代 OpenWrt 网络控制台风格，移除二次元视觉资产与双 UI 模式。
+// 3.0.0 → 3.1.0：参考 mihomo-manager 控制台样式系统全面重构（主题变量继承、Hero 图标徽章、清晰卡片头与胶囊 Tab）。
 // uhttpd 对静态资源恒给 Last-Modified: 1970，样式表失效只能靠这个版本戳，
 // 不递增的话老用户升级后仍是「代码已改、界面未变」。
-var MT5700_CSS_VERSION = '3.0.0';
+var MT5700_CSS_VERSION = '3.1.0';
 // 全局视觉修订层：弹窗文字可见性 + 后端未就绪提示条。
 // 这两项是插件级组件，不属于某个页面；本模块被 12 个视图全部 require，
 // 因此在这里注入即可一次覆盖所有页面（含只依赖 mt5700 的服务配置页）。
-var GLOBAL_CSS_VERSION = '1.1.0';
+var GLOBAL_CSS_VERSION = '1.2.0';
 // 先落主题明暗结论（html.at-dark / at-light），再注入样式，避免首屏明暗闪烁
 if (window.AtTheme) window.AtTheme.apply();
 if (window.AtTheme) window.AtTheme.injectCss('/luci-static/resources/mt5700d/mt5700.css?v=' + MT5700_CSS_VERSION);
@@ -54,21 +54,66 @@ var Mt5700 = (function () {
 	}
 	api.tr = trText;
 
-	/* ---- 页面标题栏（现代 OpenWrt 控制台紧凑页头） ---- */
+	/* ---- 页面标题栏（参考 mihomo-manager .mm-hero：左侧品牌图标徽章 + 标题/胶囊同行 + 副标题） ---- */
+	var PAGE_ICON_MAP = {
+		network_status: 'nav-status',
+		network_settings: 'nav-settings',
+		dial: 'nav-dial',
+		scan: 'nav-scan',
+		schedule: 'nav-schedule',
+		modem_settings: 'nav-modem-settings',
+		upgrade: 'nav-upgrade',
+		sms_center: 'nav-sms',
+		sms_settings: 'nav-sms-settings',
+		terminal: 'nav-terminal',
+		logs: 'nav-logs',
+		service: 'nav-config'
+	};
+
+	function buildHeroIcon(pageKey) {
+		var iconKey = PAGE_ICON_MAP[pageKey] || 'nav-status';
+		if (window.AtIcons && typeof window.AtIcons.build === 'function') {
+			var built = window.AtIcons.build(iconKey, { w: 24, h: 24 });
+			if (built) return built;
+		}
+		var fallback = svgEl('svg', {
+			viewBox: '0 0 24 24',
+			width: '24',
+			height: '24',
+			fill: 'none',
+			stroke: 'currentColor',
+			'stroke-width': '1.9',
+			'stroke-linecap': 'round',
+			'stroke-linejoin': 'round',
+			'aria-hidden': 'true'
+		});
+		fallback.appendChild(svgEl('path', { d: 'M22 12h-4l-3 8-4-16-3 8H2' }));
+		return fallback;
+	}
+
 	function buildHero(args) {
 		var a = args || {};
-		var hero = E('div', { 'class': 'mt5700-hero-card' });
+		var hero = E('div', { 'class': 'mt5700-hero-card', 'role': 'banner' });
+		var main = E('div', { 'class': 'mt5700-hero-main' });
+		var iconBox = E('div', { 'class': 'mt5700-hero-icon', 'aria-hidden': 'true' }, [
+			buildHeroIcon(a.pageKey)
+		]);
 		var content = E('div', { 'class': 'mt5700-hero-content' });
+		var titleRow = E('div', { 'class': 'mt5700-hero-title-row' }, [
+			E('h2', { 'class': 'mt5700-hero-title' }, a.title || ''),
+			E('span', { 'class': 'mt5700-hero-badge' }, [
+				E('span', { 'class': 'mt5700-hero-badge-dot' }),
+				E('span', {}, a.badge || 'MT5700 5G 模组')
+			])
+		]);
 
-		content.appendChild(E('div', { 'class': 'mt5700-hero-badge' }, [
-			E('span', { 'class': 'mt5700-hero-badge-dot' }),
-			E('span', {}, a.badge || 'MT5700 5G 模组')
-		]));
-		content.appendChild(E('h2', { 'class': 'mt5700-hero-title' }, a.title || ''));
+		content.appendChild(titleRow);
 		if (a.subtitle) {
 			content.appendChild(E('p', { 'class': 'mt5700-hero-desc' }, a.subtitle));
 		}
-		hero.appendChild(content);
+		main.appendChild(iconBox);
+		main.appendChild(content);
+		hero.appendChild(main);
 		if (a.extraClass) hero.classList.add(a.extraClass);
 		return hero;
 	}
@@ -186,7 +231,7 @@ var Mt5700 = (function () {
 		// 左上角调制标签
 		var label = mod || '16QAM';
 		var bw = 16 + label.length * 6.6;
-		svg.appendChild(svgEl('rect', { x: '12', y: '10', width: bw, height: '20', rx: '4', fill: '#087cba' }));
+		svg.appendChild(svgEl('rect', { x: '12', y: '10', width: bw, height: '20', rx: '4', fill: '#5e72e4' }));
 		var badge = svgEl('text', {
 			x: 12 + bw / 2, y: '23.5', 'text-anchor': 'middle',
 			fill: '#ffffff', 'font-size': '10', 'font-weight': '600', 'font-family': 'monospace'
@@ -267,7 +312,7 @@ var Mt5700 = (function () {
 		// 左上角 Rank 标签
 		var label = 'MIMO ' + numRank + '×' + numRank;
 		var bw = 16 + label.length * 6.4;
-		svg.appendChild(svgEl('rect', { x: '12', y: '10', width: bw, height: '20', rx: '4', fill: '#087cba' }));
+		svg.appendChild(svgEl('rect', { x: '12', y: '10', width: bw, height: '20', rx: '4', fill: '#5e72e4' }));
 		var badge = svgEl('text', {
 			x: 12 + bw / 2, y: '23.5', 'text-anchor': 'middle',
 			fill: '#ffffff', 'font-size': '10', 'font-weight': '600', 'font-family': 'monospace'
@@ -360,7 +405,7 @@ var Mt5700 = (function () {
 
 	api.page = function (title, subtitle, pageKey, badgeText) {
 		var node = E('div', { 'class': 'mt5700-page' });
-		node._heroArgs = { title: trText(title), subtitle: trText(subtitle), badge: trText(badgeText) };
+		node._heroArgs = { title: trText(title), subtitle: trText(subtitle), pageKey: pageKey, badge: trText(badgeText) };
 
 		var hero = buildHero(node._heroArgs);
 		var body = E('div', { 'class': 'mt5700-page-body' });
@@ -377,8 +422,10 @@ var Mt5700 = (function () {
 	api.card = function (title, subtitle, extra) {
 		var card = E('div', { 'class': 'mt5700-card' });
 		var header = E('div', { 'class': 'mt5700-card-header' });
-		header.appendChild(E('h3', { 'class': 'mt5700-card-title' }, trText(title || '')));
-		if (subtitle) header.appendChild(E('p', { 'class': 'mt5700-card-subtitle' }, trText(subtitle)));
+		var heading = E('div', { 'class': 'mt5700-card-heading' });
+		heading.appendChild(E('h3', { 'class': 'mt5700-card-title' }, trText(title || '')));
+		if (subtitle) heading.appendChild(E('p', { 'class': 'mt5700-card-subtitle' }, trText(subtitle)));
+		header.appendChild(heading);
 		if (extra) {
 			var ex = E('div', { 'class': 'mt5700-card-extra' });
 			ex.appendChild(extra);
@@ -563,7 +610,7 @@ var Mt5700 = (function () {
 		}));
 		svg.appendChild(svgEl('path', {
 			d: 'M20 4 A16 16 0 0 1 36 20',
-			style: 'stroke: var(--mt5700-accent, #087cba)',
+			style: 'stroke: var(--mt5700-accent, #5e72e4)',
 			'stroke-width': '3.2',
 			'stroke-linecap': 'round'
 		}));

@@ -211,17 +211,24 @@ function walkFiles(dir, exts, out) {
 
 	check('mt5700.js 只注入 mt5700.css 与 global.css（不再注入 md3.css）',
 		injectedCss.length === 2
-		&& injectedCss[0].indexOf('mt5700.css?v=3.0.0') >= 0
-		&& injectedCss[1].indexOf('global.css?v=1.1.0') >= 0,
+		&& injectedCss[0].indexOf('mt5700.css?v=3.1.0') >= 0
+		&& injectedCss[1].indexOf('global.css?v=1.2.0') >= 0,
 		injectedCss.join(' | '));
 	check('Mt5700 不再导出 mascot 方法', typeof Mt5700.mascot === 'undefined');
 
 	const pg = Mt5700.page('网络状态', '5G 射频遥测', 'network_status', '在线');
-	check('Mt5700.page 渲染紧凑标题栏且无 hero-art / mascot 节点',
+	check('Mt5700.page 渲染现代控制台 Hero（含品牌图标徽章与同行标题胶囊，无 hero-art / mascot）',
 		pg._hero && pg._body
 		&& pg.querySelectorAll('.mt5700-hero-card').length === 1
+		&& pg.querySelectorAll('.mt5700-hero-icon').length === 1
+		&& pg.querySelectorAll('.mt5700-hero-title-row').length === 1
 		&& pg.querySelectorAll('.mt5700-hero-art').length === 0
 		&& pg.querySelectorAll('.mt-mascot-img').length === 0);
+
+	const card = Mt5700.card('服务状态', '守护进程状态');
+	check('Mt5700.card 渲染清晰标题容器 .mt5700-card-heading',
+		card.querySelectorAll('.mt5700-card-heading').length === 1
+		&& card.querySelectorAll('.mt5700-card-title').length === 1);
 
 	const ld = Mt5700.loading();
 	const ldTexts = ld.querySelectorAll('.mt5700-loading-text').map((n) => n.textContent);
@@ -255,7 +262,14 @@ function walkFiles(dir, exts, out) {
 	const statusJs = read('htdocs/luci-static/resources/view/mt5700d/network_status.js');
 	const cfgNetJs = read('htdocs/luci-static/resources/mt5700d/config-network.js');
 
-	check('ui.js AT_CSS_VERSION 递增到 2.0.0', /var AT_CSS_VERSION = '2\.0\.0';/.test(uiJs));
+	const mtCss = read('htdocs/luci-static/resources/mt5700d/mt5700.css');
+	const atCss = read('htdocs/luci-static/resources/mt5700d/at.css');
+	check('ui.js AT_CSS_VERSION 递增到 2.1.0', /var AT_CSS_VERSION = '2\.1\.0';/.test(uiJs));
+	check('mt5700.css 与 at.css 优先继承主题变量（参考 mihomo-manager 令牌体系）',
+		mtCss.indexOf('var(--primary, #5e72e4)') >= 0
+		&& mtCss.indexOf('var(--surface-color, #ffffff)') >= 0
+		&& mtCss.indexOf('var(--dark-link-color, #8fa4ff)') >= 0
+		&& atCss.indexOf('var(--primary, #5e72e4)') >= 0);
 	check('sms_center.js 改用内置 SVG 徽章且不引用 PNG 头像或 ✦',
 		smsJs.indexOf('SMS_ICON_RECV') >= 0
 		&& smsJs.indexOf('SMS_ICON_SENT') >= 0

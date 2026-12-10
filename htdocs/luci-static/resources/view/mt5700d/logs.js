@@ -609,7 +609,7 @@ return L.view.extend({
 				'background-position': 'right 10px center',
 				'background-size': '12px 12px',
 				'padding': '0 32px 0 12px',
-				'border-radius': '6px',
+				'border-radius': '8px',
 				'font-weight': '500',
 				'font-size': '13px',
 				'height': '36px',
@@ -621,8 +621,8 @@ return L.view.extend({
 			Object.keys(base).forEach(function (k) { el.style.setProperty(k, base[k], 'important'); });
 			if (withFocus) {
 				el.addEventListener('focus', function () {
-					el.style.setProperty('border-color', 'var(--mt5700-accent, #087cba)', 'important');
-					el.style.setProperty('box-shadow', 'var(--mt5700-ring, 0 0 0 3px rgba(8, 124, 186, 0.18))', 'important');
+					el.style.setProperty('border-color', 'var(--mt5700-accent, #5e72e4)', 'important');
+					el.style.setProperty('box-shadow', 'var(--mt5700-ring, 0 0 0 3px rgba(94, 114, 228, 0.15))', 'important');
 				});
 				el.addEventListener('blur', function () {
 					el.style.removeProperty('border-color');

@@ -108,8 +108,8 @@ return L.view.extend({
 		// 图表可见序列开关（点选图例切换）与显示范围（点数）
 		var chartSeries = { rsrp: true, sinr: true, rsrq: true };
 		var chartRange = MAX_SIG_POINTS;
-		// 三条曲线的配色（技术蓝 / 翠绿 / 琥珀）
-		var CHART_COLORS = { rsrp: '#0284c7', sinr: '#10b981', rsrq: '#f59e0b' };
+		// 三条曲线的配色（靛蓝主色 / 翠绿 / 琥珀）
+		var CHART_COLORS = { rsrp: '#5e72e4', sinr: '#10b981', rsrq: '#f59e0b' };
 
 		// 当前选中的趋势点（按时间戳记录，重绘后据此恢复常显的悬浮卡）
 		var trendHoverTime = null;
@@ -474,8 +474,8 @@ return L.view.extend({
 				accordionArrow.style.transform = shown ? 'rotate(0deg)' : 'rotate(180deg)';
 			}
 		}, [
-			E('div', { 'style': 'display:flex; align-items:center; gap:8px;' }, [
-				E('span', { 'style': 'font-size:16px;' }, '⚙️'),
+			E('div', { 'style': 'display:flex; align-items:center; gap:10px;' }, [
+				E('span', { 'style': 'width:30px; height:30px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; background:var(--mt5700-accent-pale); color:var(--mt5700-accent); border:1px solid var(--mt5700-accent-border); flex:0 0 auto;' }, [svgIcon('activity')]),
 				E('span', {}, '高级遥测与硬件诊断 (载波聚合 · 芯片温度 · 深度诊断 · 星座图)')
 			]),
 			accordionArrow
@@ -1322,10 +1322,10 @@ return L.view.extend({
 				'  <text x="' + (w - padR) + '" y="' + (h - 8) + '" font-size="' + fsTime + '" font-family="monospace" fill="var(--mt5700-text-muted)" text-anchor="end">' + lastTime + '</text>' +
 				/* 悬浮层：十字准星 + 可见序列指示点 + 数据卡 */
 				'  <g id="mt-trend-hover-layer" style="display:none; pointer-events:none;">' +
-				'    <line id="mt-hover-crosshair" x1="0" y1="' + padT + '" x2="0" y2="' + bottom + '" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="3 3"/>' +
+				'    <line id="mt-hover-crosshair" x1="0" y1="' + padT + '" x2="0" y2="' + bottom + '" stroke="#5e72e4" stroke-width="1.4" stroke-dasharray="3 3"/>' +
 				hoverDots +
 				'    <g id="mt-hover-tip-card" transform="translate(0, 0)">' +
-				'      <rect x="0" y="0" width="' + tipW + '" height="' + tipH + '" rx="8" fill="rgba(15, 23, 42, 0.94)" stroke="rgba(56, 189, 248, 0.55)" stroke-width="1.2"/>' +
+				'      <rect x="0" y="0" width="' + tipW + '" height="' + tipH + '" rx="8" fill="rgba(15, 23, 42, 0.94)" stroke="rgba(143, 164, 255, 0.55)" stroke-width="1.2"/>' +
 				'      <text id="mt-tip-val-time" x="14" y="22" fill="#f8fafc" font-size="' + tipFsTitle + '" font-weight="bold" font-family="sans-serif">时间: --:--:--</text>' +
 				tipRows +
 				'      <text id="mt-tip-val-tier" x="14" y="' + tierY + '" fill="#94a3b8" font-size="' + tipFs + '" font-family="monospace">质量: —</text>' +
@@ -1590,7 +1590,7 @@ return L.view.extend({
 			// 火花线只渲染 pushTrafficSample() 采到的真实点（按当前来源），
 			// 为 0 则如实画 0，严禁 Math.random 伪造；本函数被使用量轮询、
 			// 清零 / 持久化按钮等多处复用，绝不能在这里重复推点。
-			renderMiniSparkline('spark-dl-box', sparkDown, '#0284c7');
+			renderMiniSparkline('spark-dl-box', sparkDown, '#5e72e4');
 			renderMiniSparkline('spark-ul-box', sparkUp, '#14b8a6');
 
 			/* 本次使用量（设备侧累计，来自 netrate 返回的 usage） */

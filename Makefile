@@ -73,13 +73,16 @@ define Package/luci-app-mt5700/preinst
 exit 0
 endef
 
-# 安装/升级完成后强制注册开机自启并拉起服务。
+# 安装/升级完成后修复权限、注册开机自启并确保服务启动。
 #
 # 背景：本包的 root/etc/init.d/mt5700d 执行位曾两次静默回退
 # （100755 → 100644），安装阶段的 enable 会以 Permission denied 失败，
 # /etc/rc.d/S99mt5700d 从此缺失，服务永远不开机自启——LuCI 上就表现为
-# 「未注册 / 进程未运行 / procd 无实例」。uci-defaults 只在首次启动时执行一次，
-# 已装好的设备不会再走，所以这里再兜一道：装包或升包时补权限 + enable + 启动。
+# 「未注册 / 进程未运行 / procd 无实例」。uci-defaults 由安装框架或开机流程
+# 执行，成功后删除；这里再兜一道权限 + enable。
+# default_postinst 已负责启动服务：APK 在本钩子之前 start，IPK 在本钩子
+# 之后 start。不能再无条件 restart，否则 APK 会「启动 → 停止 → 再启动」，
+# IPK 则重复 start，两者都会重复运行后台串口/网络初始化。
 #
 # 严重注意（本包自定义 postinst 的代价）：luci.mk 的默认 postinst 是用
 # `ifndef Package/$(PKG_NAME)/postinst` 保护的，一旦本文件在 include luci.mk 之前
@@ -120,25 +123,36 @@ define Package/luci-app-mt5700/postinst
 	# 这里只合并服务脚本与 uci-defaults；/etc/config 下的 .apk-new 一律不动——
 	# 那是用户配置，应由用户决定是否采用新版默认值。
 	# ---------------------------------------------------------------------
+	mt5700d_init_updated=0
 	for f in /etc/init.d/mt5700d /etc/uci-defaults/mt5700d; do
 		for suf in .apk-new .opkg-new; do
 			if [ -f "$$f$$suf" ]; then
-				mv -f "$$f$$suf" "$$f" && logger -t mt5700d "已用新版覆盖 $$f（来自 $${suf}）"
+				if mv -f "$$f$$suf" "$$f"; then
+					[ "$$f" != /etc/init.d/mt5700d ] || mt5700d_init_updated=1
+					logger -t mt5700d "已用新版覆盖 $$f（来自 $${suf}）"
+				fi
 			fi
 		done
 		if [ -f "$$f-opkg" ]; then
-			mv -f "$$f-opkg" "$$f" && logger -t mt5700d "已用新版覆盖 $$f（来自 -opkg）"
+			if mv -f "$$f-opkg" "$$f"; then
+				[ "$$f" != /etc/init.d/mt5700d ] || mt5700d_init_updated=1
+				logger -t mt5700d "已用新版覆盖 $$f（来自 -opkg）"
+			fi
 		fi
 		chmod 0755 "$$f" 2>/dev/null
 	done
 
 	chmod 0755 /etc/init.d/mt5700d 2>/dev/null
 	/etc/init.d/mt5700d enable
-	/etc/init.d/mt5700d restart 2>/dev/null || /etc/init.d/mt5700d start
-	# 安装/升级后立即核对一次模组接口：不存在就创建（V4 必建并取址，V6 也建、
-	# 按实际网络状况取址）。服务里的同类检查是在后台跑的，装完这一刻还没跑到。
-	# 只建接口、不做 ifup，避免被 DHCP 等待拖住安装进程。
-	/etc/init.d/mt5700d ensure_interfaces 2>/dev/null || true
+	# APK 已经由 default_postinst 启动；只有刚合并了新版 init 脚本，或默认
+	# 启动没有拉起服务时才补一次 restart。IPK 留给随后执行的框架 start。
+	if [ -f /lib/apk/packages/luci-app-mt5700.list ]; then
+		if [ "$$mt5700d_init_updated" = 1 ] || ! /etc/init.d/mt5700d running >/dev/null 2>&1; then
+			/etc/init.d/mt5700d restart 2>/dev/null || /etc/init.d/mt5700d start
+		fi
+	fi
+	# 接口创建已由 uci-defaults 执行，后续取址由服务后台初始化继续处理。
+	# 此处不再并行修改 network/firewall，也不等待后台网络重试结束。
 	rm -f /tmp/luci-indexcache.*
 	rm -rf /tmp/luci-modulecache/
 	/etc/init.d/rpcd reload 2>/dev/null

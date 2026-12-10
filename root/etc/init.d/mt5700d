@@ -6,7 +6,7 @@ STOP=10
 USE_PROCD=1
 
 # 自定义动作：登记到帮助里，用户不必知道内部函数名也能发现这两个入口。
-#   ensure_interfaces      确保 V4/V6 模组接口存在（安装/升级后 postinst 也会调用）
+#   ensure_interfaces      确保 V4/V6 模组接口存在（安装/升级时 uci-defaults 调用）
 #   on_uplink              拉起模组接口（后端确认拨号就绪时调用）
 #   sync_serial_by_id      维护 /dev/serial/by-id 稳定符号链接
 #
@@ -600,8 +600,14 @@ start_service() {
 	logger -t mt5700d "服务启动配置完成"
 	echo "mt5700d started successfully"
 
-	# 串口绑定、接口拉起与防火墙放到后台，避免 /etc/init.d/firewall reload 阻塞 start
-	( mt5700d_post_start ) >/dev/null 2>&1 &
+	# procd.sh 在 FD 1000 上持有服务锁。后台子进程必须关闭继承的描述符，
+	# 否则 start 返回后锁仍被接口重试占用（18 × 10 秒），安装脚本后续的
+	# enable / restart / ensure_interfaces 都会卡在 procd_lock。
+	# 只关闭子进程的副本，不能 flock -u：父进程还要完成 procd 实例提交。
+	(
+		exec 1000>&-
+		mt5700d_post_start
+	) </dev/null >/dev/null 2>&1 &
 }
 
 mt5700d_post_start() {
@@ -1611,8 +1617,8 @@ on_downlink() {
 	return 0
 }
 
-# 语义化别名：确保模组接口存在（V4 必建、V6 也建）并尝试拉起一次。
-# 供安装/升级流程（Makefile 的 postinst、uci-defaults）以及手动排查使用：
+# 语义化别名：确保模组接口存在（V4 必建、V6 也建）并登记防火墙区域。
+# 供安装/升级流程（uci-defaults）以及手动排查使用：
 #   /etc/init.d/mt5700d ensure_interfaces
 # 说明：安装时模组往往还没就绪，这里只做「接口先在」这件事；
 # 取址由 init.d 的后台重试、hotplug 钩子与后端拨号就绪通知继续负责。

@@ -29,6 +29,7 @@ const REQUIRED_EXECUTABLES = [
 	 * 计划在下个大版本整体删除（删除步骤写在脚本头），届时同步移除本行。 */
 	'root/usr/libexec/mt5700d/migrate-legacy.sh',
 	'scripts/sdk-build.sh',
+	'scripts/build-apk-aarch64-cortex-a53.sh',
 	'tests/iface/interface-selection.sh',
 	'tests/mock-modem/e2e-test.js',
 	'tests/mock-modem/mock-modem.js',

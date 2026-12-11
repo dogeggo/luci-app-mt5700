@@ -1,5 +1,5 @@
 #!/bin/sh
-# 在 openwrt/sdk 容器内构建 luci-app-mt5700 + mt5700d（Rust 后端）
+# 在 OpenWrt SDK 中构建 luci-app-mt5700 + mt5700d（Rust 后端）
 #
 # 用法: sdk-build.sh <EXPECTED_ARCH> <RUST_TRIPLE> <VER> [TARGET_DIR]
 #   EXPECTED_ARCH  矩阵登记的 ARCH_PACKAGES（如 aarch64_cortex-a53 / aarch64_generic）
@@ -22,6 +22,10 @@ EXPECTED_ARCH="$1"
 RUST_TRIPLE="$2"
 VER="$3"
 [ -n "$EXPECTED_ARCH" ] && [ -n "$RUST_TRIPLE" ] && [ -n "$VER" ] || { echo "usage: sdk-build.sh <EXPECTED_ARCH> <RUST_TRIPLE> <VER> [TARGET_DIR]"; exit 1; }
+
+# 一键入口按 CPU 核心数传入；未指定时保留原有 CI 的串行 SDK 行为。
+BUILD_JOBS=${BUILD_JOBS:-1}
+case "$BUILD_JOBS" in ''|0*|*[!0-9]*) echo "ERROR: BUILD_JOBS 必须为正整数：$BUILD_JOBS"; exit 1 ;; esac
 
 # 仓库挂载点：GitHub Actions 用 docker run -v "$PWD:/work"；CNB 的脚本任务跑在
 # 流水线容器里，工作区是 $CNB_BUILD_WORKSPACE，容器里挂成 /work（见 .cnb.yml）。
@@ -47,15 +51,26 @@ fi
 RUST_TOOLCHAIN_FILE="$WORK_DIR/src/rust/rust-toolchain.toml"
 RUST_TOOLCHAIN="$(sed -n 's/^channel = "\(.*\)"/\1/p' "$RUST_TOOLCHAIN_FILE" 2>/dev/null | head -1)"
 [ -n "$RUST_TOOLCHAIN" ] || { echo "ERROR: 无法从 $RUST_TOOLCHAIN_FILE 读取 channel"; exit 1; }
-# rustup-init 与 zig 均为 x86_64 Linux 官方产物；SDK 容器固定 x86_64。
+# rustup-init 与 zig 使用宿主原生工具链；ARM64 上的 SDK 宿主工具由 QEMU 执行。
 # rustup 必须固定到归档版本：latest 路径的内容会随上游发布变化，写死 latest 的
 # SHA256 会在上游更新当天让所有构建失败。归档地址与哈希一一对应、可长期复现。
 # 取值来源：https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init.sha256
 #           https://ziglang.org/download/index.json （0.13.0 / x86_64-linux / shasum）
 RUSTUP_VERSION="1.29.3"
-RUSTUP_INIT_SHA256="b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
-ZIG_SHA256="d45312e61ebcc48032b77bc4cf7fd6915c11fa16e4aad116b66c9468211230ea"
-[ "$(uname -m)" = "x86_64" ] || { echo "ERROR: 当前校验和仅覆盖 x86_64 构建容器（uname -m=$(uname -m)）"; exit 1; }
+case "$(uname -m)" in
+  x86_64)
+    BUILD_HOST=x86_64
+    RUSTUP_INIT_SHA256="b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+    ZIG_SHA256="d45312e61ebcc48032b77bc4cf7fd6915c11fa16e4aad116b66c9468211230ea"
+    ;;
+  aarch64)
+    BUILD_HOST=aarch64
+    # 官方 aarch64 rustup-init.sha256 与 zig download/index.json / 0.13.0。
+    RUSTUP_INIT_SHA256="9f608c142e0e38a78957d0661ba1dfaf0b6fb37184cfaa4b9a0aa57af6184282"
+    ZIG_SHA256="041ac42323837eb5624068acd8b00cd5777dac4cf91179e8dad7a7e90dd0c556"
+    ;;
+  *) echo "ERROR: 不支持的构建宿主：$(uname -m)"; exit 1 ;;
+esac
 
 # 产物目录与工具链目录都允许外部覆盖：
 #   OUT_DIR        —— 产物落点。默认 /out（GitHub Actions 挂的就是它）；CNB 传
@@ -105,7 +120,8 @@ if phase_run deps; then
   echo "==> 【依赖安装 1/3】基础工具检查与补装"
   SUDO=''
   if [ "$(id -u)" -ne 0 ]; then SUDO='sudo'; fi
-  if command -v apt-get >/dev/null 2>&1; then
+  # 本地一键入口已安装系统依赖；避免 --skip-deps 又经此处触发 apt。
+  if [ "${SDK_SKIP_SYSTEM_DEPS:-0}" != 1 ] && command -v apt-get >/dev/null 2>&1; then
     if [ -n "$SUDO" ] && ! command -v sudo >/dev/null 2>&1; then
       echo "WARN: 容器非 root 且无 sudo，跳过 apt 补装（SDK 解压将尝试 tar 内置支持）"
     else
@@ -119,11 +135,14 @@ fi
 # 关键：绝不使用 `find ... | head -1` 在多个 SDK 目录间挑一个——readdir 顺序不确定，
 # 可能选中镜像自带但与矩阵 target 不符的那一份，导致产物与目标平台错配且无任何提示。
 TARGET_DIR="${4:-${TARGET:-x86/64}}"
-SDK_DIR=""
+SDK_DIR="${SDK_DIR:-}"
 
 if phase_run build; then
   echo "==> 【构建执行 1/5】定位 OpenWrt SDK"
-  if [ -f /builder/feeds.conf.default ] && [ -f /builder/Makefile ]; then
+  if [ -n "$SDK_DIR" ]; then
+    [ -f "$SDK_DIR/feeds.conf.default" ] && [ -f "$SDK_DIR/Makefile" ] \
+      || { echo "ERROR: 指定的 SDK_DIR 不可用：$SDK_DIR"; exit 1; }
+  elif [ -f /builder/feeds.conf.default ] && [ -f /builder/Makefile ]; then
     # 官方 openwrt/sdk 镜像把 SDK 直接解压在 /builder
     SDK_DIR=/builder
     echo "==> 使用镜像自带 SDK: $SDK_DIR"
@@ -181,11 +200,11 @@ if phase_run deps; then
     # 不再 curl | sh：下载固定版本的 rustup-init 并校验官方 SHA256 后再执行。
     RUSTUP_INIT="/tmp/rustup-init.$$"
     curl -fsSL --retry 3 -o "$RUSTUP_INIT" \
-      "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/x86_64-unknown-linux-gnu/rustup-init"
+      "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/${BUILD_HOST}-unknown-linux-gnu/rustup-init"
     echo "$RUSTUP_INIT_SHA256  $RUSTUP_INIT" | sha256sum -c - \
       || { rm -f "$RUSTUP_INIT"; echo "ERROR: rustup-init SHA256 校验失败（${RUSTUP_VERSION}）"; exit 1; }
     chmod +x "$RUSTUP_INIT"
-    "$RUSTUP_INIT" -y --profile minimal --default-toolchain none >/dev/null
+    "$RUSTUP_INIT" -y --no-modify-path --profile minimal --default-toolchain none >/dev/null
     rm -f "$RUSTUP_INIT"
   fi
   if [ "$RUST_TRIPLE" = "mipsel-unknown-linux-musl" ]; then
@@ -215,8 +234,8 @@ if phase_run deps; then
     # 源站偶发 5xx / 限速，退一格走 GitHub Release 镜像（同一份官方产物）
     ZIG_TAR="$TC_DIR/zig.tar.xz"
     for u in \
-      "https://ziglang.org/download/${ZIG_VER}/zig-linux-x86_64-${ZIG_VER}.tar.xz" \
-      "https://github.com/ziglang/zig/releases/download/${ZIG_VER}/zig-linux-x86_64-${ZIG_VER}.tar.xz"
+      "https://ziglang.org/download/${ZIG_VER}/zig-linux-${BUILD_HOST}-${ZIG_VER}.tar.xz" \
+      "https://github.com/ziglang/zig/releases/download/${ZIG_VER}/zig-linux-${BUILD_HOST}-${ZIG_VER}.tar.xz"
     do
       echo "==> 下载 zig: $u"
       if curl -fsSL --retry 3 --retry-delay 2 -o "$ZIG_TAR" "$u"; then break; fi
@@ -227,7 +246,7 @@ if phase_run deps; then
       || { rm -f "$ZIG_TAR"; echo "ERROR: zig SHA256 校验失败（$ZIG_VER）"; exit 1; }
     tar -xJf "$ZIG_TAR" -C "$TC_DIR"
     rm -f "$ZIG_TAR"
-    ln -sf "$TC_DIR/zig-linux-x86_64-${ZIG_VER}/zig" "$TC_DIR/bin/zig"
+    ln -sf "$TC_DIR/zig-linux-${BUILD_HOST}-${ZIG_VER}/zig" "$TC_DIR/bin/zig"
   fi
 fi
 if [ ! -x "$TC_DIR/bin/zig" ]; then
@@ -288,6 +307,11 @@ echo "==> 【构建执行 2/5】放入软件包源码到 buildroot"
 rm -rf package/luci-app-mt5700
 mkdir -p package/luci-app-mt5700
 cp -r "$WORK_DIR"/Makefile "$WORK_DIR"/htdocs "$WORK_DIR"/po "$WORK_DIR"/root "$WORK_DIR"/src package/luci-app-mt5700/
+# 本地入口先完成审计，再注入构建副本，避免改写仓库 root/。
+if [ -n "${LICENSE_REPORT:-}" ]; then
+  [ -s "$LICENSE_REPORT" ] || { echo "ERROR: 许可证报告为空：$LICENSE_REPORT"; exit 1; }
+  cp "$LICENSE_REPORT" package/luci-app-mt5700/root/usr/share/licenses/luci-app-mt5700/RUST-DEPENDENCIES.md
+fi
 # 确保 init.d / uci-defaults / hotplug / libexec 可执行（cp -r 在部分环境可能丢 +x）
 chmod 0755 package/luci-app-mt5700/root/etc/init.d/mt5700d
 chmod 0755 package/luci-app-mt5700/root/etc/uci-defaults/mt5700d
@@ -359,14 +383,21 @@ grep -qE '^CONFIG_PACKAGE_luci-app-mt5700=[my]$' .config \
 export RUST_TRIPLE
 
 echo "==> 编译单包（LuCI 前端 + Rust 后端，target=$RUST_TRIPLE arch=$ARCH_PKGS）"
-make package/luci-app-mt5700/compile V=s
+# 复用 SDK 时语言包版本会随源码时间变化；不能把历史 APK/IPK 一起收集。
+# 仅删除当前架构下本项目的旧产物，其它包和其它架构均保留。
+if [ -d "bin/packages/$ARCH_PKGS" ]; then
+  find "bin/packages/$ARCH_PKGS" -type f \( -name 'luci-app-mt5700-*.apk' -o -name 'luci-app-mt5700_*.ipk' -o -name 'luci-i18n-mt5700-*.apk' -o -name 'luci-i18n-mt5700-*.ipk' \) -delete
+fi
+echo "==> SDK 编译并发: $BUILD_JOBS / Rust 编译并发: ${CARGO_BUILD_JOBS:-cargo 默认值}"
+make -j"$BUILD_JOBS" package/luci-app-mt5700/compile V=s
 
 # 校验后端二进制确实被打包进主包（.pkgdir 是最终进包目录）。
 # 注意：LuCI 编译完成后会清理 build_dir 下的 src/ 源码目录（含 cargo target），
 # 所以不能找 src/target/.../release/mt5700d，改找 .pkgdir 里的安装文件
 # mt5700d（这正是 install 步骤 cp 的产物，也对应包内路径 usr/bin/mt5700d）。
 BIN_PATH=""
-BIN_PATH=$(find build_dir -type f -name 'mt5700d' -print -quit 2>/dev/null)
+# init.d / uci-defaults 也叫 mt5700d；只能匹配安装路径，不能按 basename 取首个。
+BIN_PATH=$(find build_dir -type f -path '*/usr/bin/mt5700d' -print -quit 2>/dev/null)
 [ -n "$BIN_PATH" ] || {
 	echo "ERROR: 未找到打包产物 mt5700d"
 	echo "--- 全盘搜索 mt5700d* ---"
